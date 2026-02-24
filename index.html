@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartWeigh Ecosystem — Latex Weighment System</title>
+  <meta name="description" content="Smart-Weigh: Digital weighment ecosystem for rubber plantations — hardware scale, mobile app, admin portal, and ERP bridge." />
+  <link rel="stylesheet" href="css/design-system.css" />
+  <link rel="stylesheet" href="css/shared.css" />
+  <style>
+    /* ── HERO ────────────────────────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--sp-3xl) var(--sp-xl);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% -10%, rgba(27,67,50,0.7) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 80% 80%, rgba(82,183,136,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 40% at 10% 80%, rgba(249,199,79,0.04) 0%, transparent 50%);
+    }
+
+    /* Animated floating circles */
+    .hero-orbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .orb-1 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(27,67,50,0.35) 0%, transparent 70%); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(82,183,136,0.12) 0%, transparent 70%); bottom: -80px; right: -80px; animation-delay: -3s; }
+    .orb-3 { width: 200px; height: 200px; background: radial-gradient(circle, rgba(249,199,79,0.08) 0%, transparent 70%); top: 40%; right: 10%; animation-delay: -5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(20px, -30px) scale(1.05); }
+      66%       { transform: translate(-15px, 15px) scale(0.97); }
+    }
+
+    /* Hex grid decorative background */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(82, 183, 136, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(82, 183, 136, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 80% at center, black 40%, transparent 80%);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      background: rgba(82, 183, 136, 0.12);
+      border: 1px solid rgba(82, 183, 136, 0.3);
+      border-radius: var(--radius-pill);
+      padding: 6px 18px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--clr-primary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: var(--sp-lg);
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: var(--sp-lg);
+      animation: fadeInUp 0.6s 0.1s ease both;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--clr-primary-light), var(--clr-accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--clr-text-secondary);
+      max-width: 640px;
+      margin: 0 auto var(--sp-xl);
+      line-height: 1.8;
+      animation: fadeInUp 0.6s 0.2s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: var(--sp-md);
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--sp-3xl);
+      animation: fadeInUp 0.6s 0.3s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: var(--sp-3xl);
+      justify-content: center;
+      animation: fadeInUp 0.6s 0.4s ease both;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--clr-primary);
+      line-height: 1;
+    }
+
+    .hero-stat-label {
+      font-size: 0.75rem;
+      color: var(--clr-text-secondary);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .hero-stat-divider {
+      width: 1px;
+      height: 40px;
+      background: var(--glass-border);
+      align-self: center;
+    }
+
+    /* ── MODULE TILES SECTION ─────────────────────────────────── */
+    .modules-section {
+      padding: var(--sp-3xl) var(--sp-xl);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-lg);
+    }
+
+    .section-label-line {
+      height: 2px;
+      width: 32px;
+      background: var(--clr-primary);
+      border-radius: 2px;
+    }
+
+    .section-label-text {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--clr-primary);
+    }
+
+    .modules-heading {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: var(--sp-sm);
+      line-height: 1.2;
+    }
+
+    .modules-desc {
+      color: var(--clr-text-secondary);
+      font-size: 1rem;
+      max-width: 560px;
+      margin-bottom: var(--sp-2xl);
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-lg);
+      margin-bottom: var(--sp-2xl);
+    }
+
+    @media (max-width: 768px) {
+      .modules-grid { grid-template-columns: 1fr; }
+    }
+
+    .module-tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      padding: var(--sp-xl);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      min-height: 280px;
+    }
+
+    .module-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--transition-normal);
+    }
+
+    .module-tile:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      border-color: var(--clr-primary);
+    }
+
+    .module-tile:hover::before {
+      opacity: 1;
+    }
+
+    .module-tile[data-color="green"]::before { background: linear-gradient(135deg, rgba(27,67,50,0.3), transparent); }
+    .module-tile[data-color="blue"]::before   { background: linear-gradient(135deg, rgba(76,201,240,0.12), transparent); }
+    .module-tile[data-color="gold"]::before   { background: linear-gradient(135deg, rgba(249,199,79,0.12), transparent); }
+    .module-tile[data-color="purple"]::before { background: linear-gradient(135deg, rgba(155,89,182,0.12), transparent); }
+
+    .module-tile-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: var(--sp-lg);
+      position: relative;
+    }
+
+    .tile-icon-green  { background: linear-gradient(135deg, rgba(27,67,50,0.8), rgba(82,183,136,0.3)); box-shadow: 0 0 20px rgba(82,183,136,0.25); }
+    .tile-icon-blue   { background: linear-gradient(135deg, rgba(13,27,74,0.8), rgba(76,201,240,0.3)); box-shadow: 0 0 20px rgba(76,201,240,0.25); }
+    .tile-icon-gold   { background: linear-gradient(135deg, rgba(74,46,0,0.8), rgba(249,199,79,0.3)); box-shadow: 0 0 20px rgba(249,199,79,0.25); }
+    .tile-icon-purple { background: linear-gradient(135deg, rgba(55,20,70,0.8), rgba(155,89,182,0.3)); box-shadow: 0 0 20px rgba(155,89,182,0.25); }
+
+    .module-tile-badge {
+      margin-bottom: var(--sp-sm);
+    }
+
+    .module-tile-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: var(--sp-sm);
+      line-height: 1.2;
+    }
+
+    .module-tile-desc {
+      color: var(--clr-text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .module-tile-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--sp-lg);
+      padding-top: var(--sp-md);
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .module-features {
+      display: flex;
+      gap: var(--sp-sm);
+      flex-wrap: wrap;
+    }
+
+    .module-feature-tag {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255,255,255,0.06);
+      color: var(--clr-text-secondary);
+      font-weight: 500;
+    }
+
+    .module-tile-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--clr-primary-glow);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--clr-primary);
+      flex-shrink: 0;
+      transition: all var(--transition-normal);
+    }
+
+    .module-tile:hover .module-tile-arrow {
+      background: var(--clr-primary);
+      color: white;
+      transform: translateX(4px);
+    }
+
+    /* Large tile */
+    .module-tile.large {
+      grid-column: span 2;
+      flex-direction: row;
+      gap: var(--sp-xl);
+      align-items: center;
+      min-height: 180px;
+    }
+
+    @media (max-width: 768px) {
+      .module-tile.large {
+        grid-column: span 1;
+        flex-direction: column;
+      }
+    }
+
+    .module-tile.large .module-tile-content {
+      flex: 1;
+    }
+
+    .module-tile.large .module-tile-icon {
+      width: 80px;
+      height: 80px;
+      font-size: 2.5rem;
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+
+    /* ── ECOSYSTEM DIAGRAM ───────────────────────────────────── */
+    .ecosystem-section {
+      background: var(--clr-bg-surface);
+      padding: var(--sp-3xl) var(--sp-xl);
+    }
+
+    .ecosystem-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .ecosystem-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: var(--sp-2xl) 0;
+      flex-wrap: wrap;
+    }
+
+    .eco-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-sm);
+      padding: var(--sp-lg);
+    }
+
+    .eco-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border: 2px solid var(--glass-border);
+      background: var(--glass-bg);
+      transition: all var(--transition-normal);
+    }
+
+    .eco-node:hover .eco-icon {
+      border-color: var(--clr-primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .eco-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--clr-text-secondary);
+      text-align: center;
+    }
+
+    .eco-connector {
+      flex: 1;
+      min-width: 40px;
+      max-width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--clr-surface-3), var(--clr-primary), var(--clr-surface-3));
+      position: relative;
+    }
+
+    .eco-connector::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, var(--clr-primary));
+      animation: data-flow 2s linear infinite;
+    }
+
+    @keyframes data-flow {
+      0%   { left: -20px; opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { left: calc(100% + 20px); opacity: 0; }
+    }
+
+    /* ── TECH STACK SECTION ───────────────────────────────────── */
+    .tech-section {
+      padding: var(--sp-3xl) var(--sp-xl);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-md);
+    }
+
+    @media (max-width: 900px) {
+      .tech-grid { grid-template-columns: 1fr; }
+    }
+
+    .tech-card {
+      padding: var(--sp-lg);
+      border-radius: var(--radius-lg);
+      background: var(--clr-bg-surface);
+      border: 1px solid var(--glass-border);
+    }
+
+    .tech-card-icon {
+      font-size: 1.75rem;
+      margin-bottom: var(--sp-sm);
+    }
+
+    .tech-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: var(--sp-sm);
+    }
+
+    .tech-card-desc {
+      font-size: 0.825rem;
+      color: var(--clr-text-secondary);
+      line-height: 1.7;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: var(--sp-md);
+    }
+
+    .tech-tag {
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--clr-primary-glow);
+      color: var(--clr-primary);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────────── */
+    .site-footer {
+      background: var(--clr-bg-surface);
+      border-top: 1px solid var(--glass-border);
+      padding: var(--sp-xl);
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--clr-text-muted);
+    }
+
+    .footer-badge {
+      font-size: 0.72rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--clr-primary-glow);
+      color: var(--clr-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-mesh">
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <a class="nav-brand" href="index.html">
+      <div class="nav-logo">⚖️</div>
+      <div class="nav-brand-text">
+        <span class="nav-brand-title">SmartWeigh</span>
+        <span class="nav-brand-sub">Latex Weighment System</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">🏠 Hub</a></li>
+      <li><a href="scale/index.html">⚖️ Scale</a></li>
+      <li><a href="mobile/index.html">📱 Mobile</a></li>
+      <li><a href="admin/index.html">🖥️ Admin</a></li>
+      <li><a href="api/index.html">🔗 API Bridge</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="badge badge-online"><span class="dot"></span>All Systems Live</div>
+      <div class="nav-avatar" title="Admin User">AD</div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div style="position: relative; z-index: 1;">
+      <div class="hero-eyebrow">
+        🌿 Rubber Plantation Technology  &nbsp;|&nbsp;  v2.0 Prototype
+      </div>
+
+      <h1 class="hero-title">
+        The <span class="gradient-text">Smart-Weigh</span><br />
+        Ecosystem
+      </h1>
+
+      <p class="hero-subtitle">
+        A complete digital transformation for latex harvest — precision weighing, real-time sync, 
+        field-first mobile, and enterprise analytics — all unified in one platform.
+      </p>
+
+      <div class="hero-cta">
+        <a href="scale/index.html" class="btn btn-primary btn-lg">⚖️ Explore Scale UI</a>
+        <a href="admin/index.html" class="btn btn-secondary btn-lg">🖥️ View Admin Portal</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value">50kg+</div>
+          <div class="hero-stat-label">Weighing Capacity</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">±20g</div>
+          <div class="hero-stat-label">Accuracy</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">5,000+</div>
+          <div class="hero-stat-label">Offline Records</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">&lt;15s</div>
+          <div class="hero-stat-label">Per Transaction</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULES SECTION -->
+  <section class="modules-section">
+    <div class="section-label">
+      <div class="section-label-line"></div>
+      <span class="section-label-text">System Modules</span>
+    </div>
+    <h2 class="modules-heading">Four Pillars of<br/><span style="color:var(--clr-primary)">Smart Harvesting</span></h2>
+    <p class="modules-desc">Navigate to each module to explore the full user interface — designed for the field, the supervisor, and the enterprise.</p>
+
+    <div class="modules-grid">
+
+      <!-- TILE 1: SCALE -->
+      <a href="scale/index.html" class="module-tile glass-card animate-fade-up" data-color="green">
+        <div class="module-tile-icon tile-icon-green">⚖️</div>
+        <div class="module-tile-badge">
+          <span class="badge badge-online"><span class="dot"></span>Hardware Emulation</span>
+        </div>
+        <div class="module-tile-title">Smart Scale — Field Terminal</div>
+        <div class="module-tile-desc">
+          High-fidelity simulation of the ruggedized digital weighing terminal. Live weight animation, RFID tapper scan, automatic tare deduction, and offline transaction queuing.
+        </div>
+        <div class="module-tile-footer">
+          <div class="module-features">
+            <span class="module-feature-tag">⚡ RFID/NFC</span>
+            <span class="module-feature-tag">📡 Offline</span>
+            <span class="module-feature-tag">☀️ Solar</span>
+          </div>
+          <div class="module-tile-arrow">→</div>
+        </div>
+      </a>
+
+      <!-- TILE 2: MOBILE APP -->
+      <a href="mobile/index.html" class="module-tile glass-card animate-fade-up delay-100" data-color="blue">
+        <div class="module-tile-icon tile-icon-blue">📱</div>
+        <div class="module-tile-badge">
+          <span class="badge badge-syncing"><span class="dot"></span>Android App</span>
+        </div>
+        <div class="module-tile-title">Field Supervisor App</div>
+        <div class="module-tile-desc">
+          Offline-first Android application for field supervisors. Manage tapper groups, record harvest weights, monitor daily targets, and sync to cloud instantly via Bluetooth.
+        </div>
+        <div class="module-tile-footer">
+          <div class="module-features">
+            <span class="module-feature-tag">📶 Offline-First</span>
+            <span class="module-feature-tag">🔵 Bluetooth</span>
+            <span class="module-feature-tag">👥 Groups</span>
+          </div>
+          <div class="module-tile-arrow">→</div>
+        </div>
+      </a>
+
+      <!-- TILE 3: ADMIN -->
+      <a href="admin/index.html" class="module-tile glass-card animate-fade-up delay-200" data-color="gold">
+        <div class="module-tile-icon tile-icon-gold">🖥️</div>
+        <div class="module-tile-badge">
+          <span class="badge badge-warning"><span class="dot"></span>Web Portal</span>
+        </div>
+        <div class="module-tile-title">Admin Command Center</div>
+        <div class="module-tile-desc">
+          Enterprise-grade web portal for estate managers. Real-time KPI dashboards, yield analytics by block and tapper, master data management, and full reporting suite.
+        </div>
+        <div class="module-tile-footer">
+          <div class="module-features">
+            <span class="module-feature-tag">📊 Analytics</span>
+            <span class="module-feature-tag">📋 Reports</span>
+            <span class="module-feature-tag">👤 RBAC</span>
+          </div>
+          <div class="module-tile-arrow">→</div>
+        </div>
+      </a>
+
+      <!-- TILE 4: API BRIDGE -->
+      <a href="api/index.html" class="module-tile glass-card animate-fade-up delay-300" data-color="purple">
+        <div class="module-tile-icon tile-icon-purple">🔗</div>
+        <div class="module-tile-badge">
+          <span class="badge badge-primary"><span class="dot"></span>Integration</span>
+        </div>
+        <div class="module-tile-title">API Bridge & ERP Sync</div>
+        <div class="module-tile-desc">
+          Secure middleware API layer connecting SmartWeigh to SAP/ERP systems. Real-time sync status, data flow visualization, webhook management, and audit logs.
+        </div>
+        <div class="module-tile-footer">
+          <div class="module-features">
+            <span class="module-feature-tag">🔒 Secure</span>
+            <span class="module-feature-tag">🏭 SAP/ERP</span>
+            <span class="module-feature-tag">🪝 Webhooks</span>
+          </div>
+          <div class="module-tile-arrow">→</div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM DIAGRAM SECTION -->
+  <section class="ecosystem-section">
+    <div class="ecosystem-inner">
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        <span class="section-label-text">Data Flow</span>
+      </div>
+      <h2 class="modules-heading" style="margin-bottom:var(--sp-2xl)">End-to-End <span style="color:var(--clr-primary)">Data Journey</span></h2>
+
+      <div class="ecosystem-diagram">
+        <div class="eco-node">
+          <div class="eco-icon">🌿</div>
+          <div class="eco-label">Rubber Tree<br/>Field</div>
+        </div>
+        <div class="eco-connector"></div>
+        <div class="eco-node">
+          <div class="eco-icon">⚖️</div>
+          <div class="eco-label">Smart Scale<br/>Terminal</div>
+        </div>
+        <div class="eco-connector"></div>
+        <div class="eco-node">
+          <div class="eco-icon">📱</div>
+          <div class="eco-label">Supervisor<br/>Mobile App</div>
+        </div>
+        <div class="eco-connector"></div>
+        <div class="eco-node">
+          <div class="eco-icon">☁️</div>
+          <div class="eco-label">Cloud<br/>Gateway</div>
+        </div>
+        <div class="eco-connector"></div>
+        <div class="eco-node">
+          <div class="eco-icon">🖥️</div>
+          <div class="eco-label">Admin<br/>Portal</div>
+        </div>
+        <div class="eco-connector"></div>
+        <div class="eco-node">
+          <div class="eco-icon">🏭</div>
+          <div class="eco-label">SAP/ERP<br/>System</div>
+        </div>
+      </div>
+
+      <!-- Quick stats row -->
+      <div class="grid-4" style="margin-top:var(--sp-2xl)">
+        <div class="stat-card animate-fade-up">
+          <div class="stat-icon">⚖️</div>
+          <div class="stat-value" data-count="3" data-decimals="0">3</div>
+          <div class="stat-label">Active Scale Terminals</div>
+          <div class="stat-change up">↑ All online</div>
+        </div>
+        <div class="stat-card animate-fade-up delay-100">
+          <div class="stat-icon">👷</div>
+          <div class="stat-value" data-count="7" data-decimals="0">7</div>
+          <div class="stat-label">Tappers Active Today</div>
+          <div class="stat-change up">↑ of 8 assigned</div>
+        </div>
+        <div class="stat-card animate-fade-up delay-200">
+          <div class="stat-icon">🌿</div>
+          <div class="stat-value" data-count="326" data-decimals="0">326</div>
+          <div class="stat-label">Kg Yield Today</div>
+          <div class="stat-change up">↑ +4.2% vs yesterday</div>
+        </div>
+        <div class="stat-card animate-fade-up delay-300">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-value" data-count="4" data-decimals="0">4</div>
+          <div class="stat-label">Pending Sync</div>
+          <div class="stat-change down">⚠ Awaiting connectivity</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH STACK SECTION -->
+  <section class="tech-section">
+    <div class="section-label">
+      <div class="section-label-line"></div>
+      <span class="section-label-text">Technology Stack</span>
+    </div>
+    <h2 class="modules-heading" style="margin-bottom:var(--sp-2xl)">Built for the <span style="color:var(--clr-primary)">Plantation Environment</span></h2>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-card-icon">🔩</div>
+        <div class="tech-card-title">Hardware Layer</div>
+        <div class="tech-card-desc">
+          Load cell + microcontroller (ESP32) with RFID/NFC reader, Bluetooth 5.0 module, SIM card slot for GSM backup. IP65-rated enclosure with solar + Li-Ion power.
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">ESP32</span>
+          <span class="tech-tag">NFC/RFID</span>
+          <span class="tech-tag">BT 5.0</span>
+          <span class="tech-tag">IP65</span>
+          <span class="tech-tag">Solar</span>
+        </div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-icon">📱</div>
+        <div class="tech-card-title">Mobile Application</div>
+        <div class="tech-card-desc">
+          Android-first native app with SQLite offline database, background sync engine, and Bluetooth LE device management for seamless scale communication.
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">Android</span>
+          <span class="tech-tag">SQLite</span>
+          <span class="tech-tag">BLE</span>
+          <span class="tech-tag">WorkManager</span>
+        </div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-icon">☁️</div>
+        <div class="tech-card-title">Cloud & Integration</div>
+        <div class="tech-card-desc">
+          REST API middleware with JWT auth, real-time WebSocket sync, SAP RFC connector, and scheduled ERP batch processing for seamless enterprise integration.
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">REST API</span>
+          <span class="tech-tag">WebSocket</span>
+          <span class="tech-tag">SAP RFC</span>
+          <span class="tech-tag">JWT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-text">
+        SmartWeigh Ecosystem — Proposal Mockup &nbsp;|&nbsp; Latex Weighment System for Rubber Plantations
+      </div>
+      <div class="footer-badge">🔒 Confidential Proposal</div>
+    </div>
+  </footer>
+
+  <script src="js/shared.js"></script>
+</body>
+</html>

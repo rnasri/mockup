@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Scale Terminal — SmartWeigh</title>
+    <link rel="stylesheet" href="../css/design-system.css" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <style>
+        body {
+            min-height: 100vh;
+        }
+
+        .scale-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--sp-xl);
+            padding: var(--sp-xl);
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: calc(100vh - 64px);
+            padding-top: 80px;
+        }
+
+        @media (max-width: 900px) {
+            .scale-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── SCALE TERMINAL DEVICE ───────────────────────────────── */
+        .scale-device {
+            background: #0b1a12;
+            border: 3px solid #1a3a24;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), inset 0 0 80px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scale-device-top {
+            background: linear-gradient(180deg, #0f2419 0%, #0b1a12 100%);
+            border-bottom: 2px solid #1a3a24;
+            padding: 20px 24px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .scale-brand {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            color: var(--clr-primary-dark);
+            text-transform: uppercase;
+        }
+
+        .scale-brand span {
+            color: var(--clr-primary);
+        }
+
+        .scale-status-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .scale-led {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .led-green {
+            background: #2DC653;
+            box-shadow: 0 0 6px #2DC653;
+            animation: pulse-dot 2s infinite;
+        }
+
+        .led-yellow {
+            background: #F9C74F;
+            box-shadow: 0 0 6px #F9C74F;
+        }
+
+        .led-red {
+            background: #EF476F;
+            box-shadow: 0 0 6px #EF476F;
+        }
+
+        .scale-screen {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ── DIGITAL WEIGHT DISPLAY ──────────────────────────────── */
+        .weight-display {
+            background: #040d07;
+            border: 2px solid #1a3a24;
+            border-radius: 16px;
+            padding: 20px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weight-display::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(82, 183, 136, 0.04) 0%, transparent 50%);
+        }
+
+        .weight-label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .weight-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #2a5c3a;
+        }
+
+        .weight-label.active {
+            color: var(--clr-primary);
+        }
+
+        .digital-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4.5rem;
+            font-weight: 600;
+            color: var(--clr-primary);
+            text-shadow: 0 0 20px rgba(82, 183, 136, 0.5), 0 0 40px rgba(82, 183, 136, 0.2);
+            line-height: 1;
+            letter-spacing: 0.05em;
+        }
+
+        .digital-unit {
+            font-size: 1.2rem;
+            color: var(--clr-primary-dark);
+            font-family: 'JetBrains Mono', monospace;
+            margin-left: 8px;
+            vertical-align: super;
+        }
+
+        .weight-sub-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .weight-sub-item {
+            text-align: center;
+        }
+
+        .weight-sub-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--clr-accent);
+        }
+
+        .weight-sub-lbl {
+            font-size: 0.55rem;
+            color: #2a5c3a;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .weight-stable-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            color: var(--clr-primary);
+            background: rgba(82, 183, 136, 0.1);
+            border: 1px solid rgba(82, 183, 136, 0.2);
+            border-radius: 4px;
+            padding: 2px 8px;
+            margin-top: 8px;
+        }
+
+        /* ── TAPPER INFO PANEL ───────────────────────────────────── */
+        .tapper-panel {
+            background: #040d07;
+            border: 2px solid #1a3a24;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tapper-avatar-scale {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+        }
+
+        .tapper-info-scale {
+            flex: 1;
+        }
+
+        .tapper-name-scale {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--clr-text);
+        }
+
+        .tapper-id-scale {
+            font-size: 0.65rem;
+            color: var(--clr-primary);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .tapper-block-scale {
+            font-size: 0.65rem;
+            color: var(--clr-text-secondary);
+        }
+
+        .rfid-scan-btn {
+            background: rgba(82, 183, 136, 0.1);
+            border: 1px solid rgba(82, 183, 136, 0.3);
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: var(--clr-primary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rfid-scan-btn:hover {
+            background: rgba(82, 183, 136, 0.2);
+            border-color: var(--clr-primary);
+        }
+
+        /* ── SELECTOR ROW ────────────────────────────────────────── */
+        .scale-selectors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .scale-select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .scale-select-lbl {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #2a5c3a;
+        }
+
+        .scale-select {
+            background: #040d07;
+            border: 1.5px solid #1a3a24;
+            border-radius: 8px;
+            color: var(--clr-primary-light);
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .scale-select:focus {
+            outline: none;
+            border-color: var(--clr-primary);
+        }
+
+        .scale-select option {
+            background: #0b1a12;
+        }
+
+        /* ── BUCKET TARE ─────────────────────────────────────────── */
+        .tare-row {
+            background: #040d07;
+            border: 1.5px solid #1a3a24;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tare-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tare-label-text {
+            font-size: 0.6rem;
+            color: #2a5c3a;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .tare-value-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            color: var(--clr-accent);
+        }
+
+        .tare-set-btn {
+            background: rgba(249, 199, 79, 0.1);
+            border: 1px solid rgba(249, 199, 79, 0.3);
+            border-radius: 6px;
+            padding: 5px 10px;
+            color: var(--clr-accent);
+            font-size: 0.65rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tare-set-btn:hover {
+            background: rgba(249, 199, 79, 0.2);
+        }
+
+        /* ── SCALE ACTION BUTTONS ────────────────────────────────── */
+        .scale-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .scale-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .scale-btn-primary {
+            background: linear-gradient(135deg, var(--clr-primary), var(--clr-primary-dark));
+            color: white;
+            grid-column: span 2;
+            padding: 14px;
+            font-size: 0.9rem;
+        }
+
+        .scale-btn-primary:hover {
+            box-shadow: 0 0 16px rgba(82, 183, 136, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .scale-btn-secondary {
+            background: #0f2419;
+            border: 1px solid #1a3a24;
+            color: var(--clr-text-secondary);
+        }
+
+        .scale-btn-secondary:hover {
+            border-color: var(--clr-primary);
+            color: var(--clr-primary);
+        }
+
+        .scale-btn-danger {
+            background: rgba(239, 71, 111, 0.1);
+            border: 1px solid rgba(239, 71, 111, 0.3);
+            color: var(--clr-accent-red);
+        }
+
+        .scale-btn-danger:hover {
+            background: rgba(239, 71, 111, 0.2);
+        }
+
+        /* ── OFFLINE QUEUE INDICATOR ─────────────────────────────── */
+        .offline-queue {
+            background: rgba(249, 199, 79, 0.06);
+            border: 1px solid rgba(249, 199, 79, 0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .queue-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .queue-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--clr-accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .queue-label {
+            font-size: 0.65rem;
+            color: var(--clr-text-secondary);
+        }
+
+        /* ── DEVICE BOTTOM ───────────────────────────────────────── */
+        .scale-device-bottom {
+            background: #080f0b;
+            border-top: 2px solid #1a3a24;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .device-info-text {
+            font-size: 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #1a3a24;
+        }
+
+        .battery-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.65rem;
+            color: var(--clr-primary);
+        }
+
+        .battery-bar {
+            width: 28px;
+            height: 12px;
+            border: 1.5px solid var(--clr-primary-dark);
+            border-radius: 2px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .battery-bar::after {
+            content: '';
+            position: absolute;
+            right: -5px;
+            width: 3px;
+            height: 6px;
+            background: var(--clr-primary-dark);
+            border-radius: 0 1px 1px 0;
+        }
+
+        .battery-fill {
+            height: 100%;
+            width: 72%;
+            background: var(--clr-primary);
+            border-radius: 1px;
+        }
+
+        /* ── RIGHT PANEL ─────────────────────────────────────────── */
+        .scale-right {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-lg);
+        }
+
+        .transaction-log {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .txn-header {
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .txn-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .txn-count {
+            font-size: 0.75rem;
+            color: var(--clr-text-secondary);
+        }
+
+        .txn-list {
+            max-height: 380px;
+            overflow-y: auto;
+            padding: var(--sp-sm);
+        }
+
+        .txn-item {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            transition: background var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .txn-item:hover {
+            background: rgba(82, 183, 136, 0.05);
+        }
+
+        .txn-item-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .txn-item-info {
+            flex: 1;
+        }
+
+        .txn-item-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--clr-text);
+        }
+
+        .txn-item-meta {
+            font-size: 0.72rem;
+            color: var(--clr-text-secondary);
+            margin-top: 1px;
+        }
+
+        .txn-item-weight {
+            text-align: right;
+        }
+
+        .txn-weight-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+        }
+
+        .txn-weight-time {
+            font-size: 0.65rem;
+            color: var(--clr-text-muted);
+        }
+
+        /* ── CONFIRM MODAL ───────────────────────────────────────── */
+        .confirm-receipt {
+            background: #0b1a12;
+            border: 2px solid var(--clr-primary);
+            border-radius: 20px;
+            padding: var(--sp-xl);
+            text-align: center;
+        }
+
+        .receipt-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--clr-primary);
+            margin-bottom: var(--sp-md);
+        }
+
+        .receipt-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+            text-shadow: 0 0 20px rgba(82, 183, 136, 0.4);
+            line-height: 1;
+        }
+
+        .receipt-unit {
+            font-size: 1.2rem;
+            color: var(--clr-primary-dark);
+            margin-left: 4px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(82, 183, 136, 0.1);
+        }
+
+        .receipt-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .receipt-row .label {
+            color: var(--clr-text-secondary);
+        }
+
+        .receipt-row .value {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--clr-text);
+            font-weight: 600;
+        }
+
+        /* ── RFID SCANNING ANIMATION ─────────────────────────────── */
+        .rfid-scanning {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-lg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .rfid-scanning.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .rfid-ring-outer {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 3px solid rgba(82, 183, 136, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: spin 3s linear infinite;
+        }
+
+        .rfid-ring-outer::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--clr-primary);
+            animation: spin 1s linear infinite;
+        }
+
+        .rfid-ring-inner {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(27, 67, 50, 0.5), rgba(82, 183, 136, 0.2));
+            border: 2px solid var(--clr-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .rfid-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .rfid-sub {
+            font-size: 0.75rem;
+            color: var(--clr-text-secondary);
+        }
+    </style>
+</head>
+
+<body class="bg-mesh">
+
+    <!-- TOP NAV -->
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">
+            <div class="nav-logo">⚖️</div>
+            <div class="nav-brand-text">
+                <span class="nav-brand-title">SmartWeigh</span>
+                <span class="nav-brand-sub">Field Terminal</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">🏠 Hub</a></li>
+            <li><a href="../scale/index.html" class="active">⚖️ Scale</a></li>
+            <li><a href="../mobile/index.html">📱 Mobile</a></li>
+            <li><a href="../admin/index.html">🖥️ Admin</a></li>
+            <li><a href="../api/index.html">🔗 API</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="badge badge-online"><span class="dot"></span>Scale Online</span>
+        </div>
+    </nav>
+
+    <!-- RFID SCANNING OVERLAY -->
+    <div class="rfid-scanning" id="rfidOverlay">
+        <div class="rfid-ring-outer">
+            <div class="rfid-ring-inner">📡</div>
+        </div>
+        <div class="rfid-text">Scanning RFID Card...</div>
+        <div class="rfid-sub" id="rfidStatus">Hold card near reader</div>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal" style="max-width:480px; background:#0b1a12;">
+            <div class="modal-header">
+                <div class="modal-title" style="color:var(--clr-primary)">✅ Confirm Transaction</div>
+                <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+            </div>
+
+            <div class="confirm-receipt">
+                <div class="receipt-title">⚖️ Net Weight Recorded</div>
+                <div style="margin-bottom:20px;">
+                    <span class="receipt-value" id="confirmNet">44.1</span>
+                    <span class="receipt-unit">kg</span>
+                </div>
+
+                <div style="text-align:left; margin-top:16px;">
+                    <div class="receipt-row">
+                        <span class="label">Transaction ID</span>
+                        <span class="value" id="confirmTxnId">TXN-8842</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Tapper</span>
+                        <span class="value" id="confirmTapper">Rajan Kumar</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Tapper ID</span>
+                        <span class="value" id="confirmTapperID">TP-001</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Block / Group</span>
+                        <span class="value" id="confirmBlock">Block A / G1</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Gross Weight</span>
+                        <span class="value" id="confirmGross">48.3 kg</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Tare (Bucket)</span>
+                        <span class="value" id="confirmTare">4.2 kg</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Time</span>
+                        <span class="value" id="confirmTime">08:14:22</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">Sync Status</span>
+                        <span class="value"><span class="badge badge-warning"><span class="dot"></span>Pending
+                                Sync</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;">
+                <button class="btn btn-secondary" onclick="closeModal('confirmModal')">← Retake</button>
+                <button class="btn btn-primary" onclick="saveTransaction()">✅ Confirm & Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="scale-wrapper">
+
+        <!-- SCALE DEVICE EMULATION -->
+        <div class="scale-device animate-scale-in">
+            <div class="scale-device-top">
+                <div class="scale-brand">SMART<span>WEIGH</span> SW-100</div>
+                <div class="scale-status-row">
+                    <div class="scale-led led-green" title="Power"></div>
+                    <div class="scale-led led-yellow" title="BT"></div>
+                    <div class="scale-led" id="ledSync" title="Sync" style="background:#444;"></div>
+                </div>
+            </div>
+
+            <div class="scale-screen">
+
+                <!-- WEIGHT DISPLAY -->
+                <div class="weight-display">
+                    <div class="weight-label-row">
+                        <span class="weight-label active">GROSS</span>
+                        <span class="weight-label">TARE</span>
+                        <span class="weight-label">NET</span>
+                    </div>
+                    <div>
+                        <span class="digital-number" id="weightDisplay">0.0</span>
+                        <span class="digital-unit">kg</span>
+                    </div>
+                    <div class="weight-sub-row">
+                        <div class="weight-sub-item">
+                            <div class="weight-sub-val" id="grossDisplay">— —</div>
+                            <div class="weight-sub-lbl">Gross</div>
+                        </div>
+                        <div class="weight-sub-item">
+                            <div class="weight-sub-val" id="tareDisplay">4.2 kg</div>
+                            <div class="weight-sub-lbl">Tare</div>
+                        </div>
+                        <div class="weight-sub-item">
+                            <div class="weight-sub-val" id="netDisplay">— —</div>
+                            <div class="weight-sub-lbl">Net</div>
+                        </div>
+                    </div>
+                    <div style="text-align:center; margin-top:8px;">
+                        <span class="weight-stable-tag" id="stableTag" style="visibility:hidden;">● STABLE</span>
+                    </div>
+                </div>
+
+                <!-- TAPPER INFO -->
+                <div class="tapper-panel">
+                    <div class="tapper-avatar-scale" id="tapperAvatar">--</div>
+                    <div class="tapper-info-scale">
+                        <div class="tapper-name-scale" id="tapperName">No Tapper Selected</div>
+                        <div class="tapper-id-scale" id="tapperIDDisplay">Scan RFID card to identify</div>
+                        <div class="tapper-block-scale" id="tapperBlockDisplay">—</div>
+                    </div>
+                    <button class="rfid-scan-btn" onclick="startRFIDScan()">📡 SCAN</button>
+                </div>
+
+                <!-- SELECTORS -->
+                <div class="scale-selectors">
+                    <div class="scale-select-group">
+                        <span class="scale-select-lbl">Field / Block</span>
+                        <select class="scale-select" id="fieldSelect">
+                            <option>Block A</option>
+                            <option>Block B</option>
+                            <option>Block C</option>
+                            <option>Block D</option>
+                            <option>Block E</option>
+                        </select>
+                    </div>
+                    <div class="scale-select-group">
+                        <span class="scale-select-lbl">Group</span>
+                        <select class="scale-select" id="groupSelect">
+                            <option>Group 1</option>
+                            <option>Group 2</option>
+                            <option>Group 3</option>
+                            <option>Group 4</option>
+                        </select>
+                    </div>
+                    <div class="scale-select-group">
+                        <span class="scale-select-lbl">Harvest Type</span>
+                        <select class="scale-select" id="harvestSelect">
+                            <option>Latex</option>
+                            <option>Cup-Lump</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- TARE ROW -->
+                <div class="tare-row">
+                    <div class="tare-info">
+                        <div class="tare-label-text">🪣 Bucket Tare Weight</div>
+                        <div class="tare-value-text" id="tareValue">4.200 kg</div>
+                    </div>
+                    <button class="tare-set-btn" onclick="setTare()">⟳ Set Tare</button>
+                </div>
+
+                <!-- OFFLINE QUEUE -->
+                <div class="offline-queue">
+                    <div class="queue-info">
+                        <span style="font-size:1.2rem;">📦</span>
+                        <div>
+                            <div class="queue-val" id="queueCount">4</div>
+                            <div class="queue-label">Pending Sync Records</div>
+                        </div>
+                    </div>
+                    <span class="badge badge-warning"><span class="dot"></span>Offline</span>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="scale-actions">
+                    <button class="scale-btn scale-btn-primary" onclick="startWeighing()">▶ Start Weighing</button>
+                    <button class="scale-btn scale-btn-secondary" onclick="resetScale()">⟳ Reset</button>
+                    <button class="scale-btn scale-btn-secondary" onclick="simulateSync()">📡 Sync Now</button>
+                    <button class="scale-btn scale-btn-danger" onclick="clearDisplay()">✕ Cancel</button>
+                </div>
+            </div>
+
+            <div class="scale-device-bottom">
+                <div class="device-info-text" id="deviceClock">--:--:--</div>
+                <div class="battery-indicator">
+                    <div class="battery-bar">
+                        <div class="battery-fill"></div>
+                    </div>
+                    <span>72%</span>
+                    <span style="font-size:0.55rem;color:var(--clr-primary-dark)">☀️ Solar</span>
+                </div>
+                <div class="device-info-text">FW v3.1.4</div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: TRANSACTION LOG -->
+        <div class="scale-right animate-fade-up">
+            <div class="glass-card" style="padding:var(--sp-lg);">
+                <div class="section-heading">
+                    <div>
+                        <div class="section-title">Session Info</div>
+                    </div>
+                    <span class="badge badge-online"><span class="dot"></span>Active</span>
+                </div>
+                <div class="grid-2" style="gap:var(--sp-sm); margin-bottom:var(--sp-md);">
+                    <div
+                        style="background:rgba(82,183,136,0.06);border:1px solid rgba(82,183,136,0.12);border-radius:10px;padding:12px;text-align:center;">
+                        <div style="font-size:1.8rem;font-weight:800;color:var(--clr-primary);font-family:var(--font-mono);"
+                            id="sessionCount">0</div>
+                        <div style="font-size:0.65rem;color:var(--clr-text-secondary);">Today's Weighings</div>
+                    </div>
+                    <div
+                        style="background:rgba(249,199,79,0.06);border:1px solid rgba(249,199,79,0.12);border-radius:10px;padding:12px;text-align:center;">
+                        <div style="font-size:1.8rem;font-weight:800;color:var(--clr-accent);font-family:var(--font-mono);"
+                            id="sessionTotal">0.0</div>
+                        <div style="font-size:0.65rem;color:var(--clr-text-secondary);">Total kg (Net)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="transaction-log">
+                <div class="txn-header">
+                    <span class="txn-title">📋 Today's Transactions</span>
+                    <span class="txn-count" id="txnCountLabel">6 records</span>
+                </div>
+                <div class="txn-list" id="txnList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../js/shared.js"></script>
+    <script>
+        // ── SCALE STATE ────────────────────────────────────────────
+        const state = {
+            weighing: false,
+            tapper: null,
+            grossWeight: 0,
+            tare: 4.2,
+            net: 0,
+            txnCounter: 8842,
+            sessionCount: 0,
+            sessionTotal: 0,
+            queue: 4,
+        };
+
+        // ── CLOCK ──────────────────────────────────────────────────
+        const clockEl = document.getElementById('deviceClock');
+        setInterval(() => {
+            clockEl.textContent = new Date().toLocaleTimeString('en-IN', { hour12: false });
+        }, 1000);
+
+        // ── POPULATE TRANSACTION LIST ──────────────────────────────
+        function renderTxnList() {
+            const list = document.getElementById('txnList');
+            list.innerHTML = SW.recentTransactions.map(t => `
+        <div class="txn-item">
+          <div class="txn-item-avatar">${t.tapper.split(' ').map(w => w[0]).join('')}</div>
+          <div class="txn-item-info">
+            <div class="txn-item-name">${t.tapper}</div>
+            <div class="txn-item-meta">${t.tapperID} · ${t.block}</div>
+          </div>
+          <div class="txn-item-weight">
+            <div class="txn-weight-val">${t.net.toFixed(1)} kg</div>
+            <div class="txn-weight-time">${t.time}</div>
+          </div>
+        </div>
+      `).join('');
+            document.getElementById('txnCountLabel').textContent = `${SW.recentTransactions.length} records`;
+        }
+
+        renderTxnList();
+
+        // ── RFID SCAN SIMULATION ───────────────────────────────────
+        const tapperPool = SW.tappers.filter(t => t.status === 'active');
+        let rfidTimeout;
+
+        function startRFIDScan() {
+            const overlay = document.getElementById('rfidOverlay');
+            overlay.classList.add('visible');
+            document.getElementById('rfidStatus').textContent = 'Hold card near NFC reader...';
+
+            rfidTimeout = setTimeout(() => {
+                const randomTapper = tapperPool[Math.floor(Math.random() * tapperPool.length)];
+                state.tapper = randomTapper;
+                updateTapperDisplay(randomTapper);
+                overlay.classList.remove('visible');
+                showToast(`✅ Tapper identified: ${randomTapper.name}`, 'success');
+            }, 2200);
+        }
+
+        document.getElementById('rfidOverlay').addEventListener('click', () => {
+            clearTimeout(rfidTimeout);
+            document.getElementById('rfidOverlay').classList.remove('visible');
+        });
+
+        function updateTapperDisplay(tapper) {
+            document.getElementById('tapperAvatar').textContent = tapper.name.split(' ').map(w => w[0]).join('');
+            document.getElementById('tapperName').textContent = tapper.name;
+            document.getElementById('tapperIDDisplay').textContent = tapper.id;
+            document.getElementById('tapperBlockDisplay').textContent = `${tapper.field} / ${tapper.group}`;
+            document.getElementById('fieldSelect').value = tapper.field;
+        }
+
+        // ── WEIGHING ANIMATION ─────────────────────────────────────
+        function startWeighing() {
+            if (state.weighing) return;
+            state.weighing = true;
+            document.getElementById('stableTag').style.visibility = 'hidden';
+
+            const targetWeight = 30 + Math.random() * 40; // 30–70 kg
+            const display = document.getElementById('weightDisplay');
+            const grossEl = document.getElementById('grossDisplay');
+            const netEl = document.getElementById('netDisplay');
+
+            let current = 0;
+            const duration = 3000;
+            const start = performance.now();
+
+            const animate = (now) => {
+                const elapsed = Math.min((now - start) / duration, 1);
+                // Simulate wobble
+                const wobble = elapsed < 0.9 ? (Math.random() - 0.5) * 0.8 : 0;
+                current = targetWeight * (1 - Math.pow(1 - elapsed, 2)) + wobble;
+                const displayed = Math.max(0, current);
+                display.textContent = displayed.toFixed(1);
+
+                if (elapsed < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    state.grossWeight = parseFloat(targetWeight.toFixed(1));
+                    state.net = Math.max(0, state.grossWeight - state.tare);
+                    display.textContent = state.grossWeight.toFixed(1);
+                    grossEl.textContent = state.grossWeight.toFixed(1) + ' kg';
+                    netEl.textContent = state.net.toFixed(1) + ' kg';
+                    document.getElementById('stableTag').style.visibility = 'visible';
+                    state.weighing = false;
+                    showToast(`Weight stable: ${state.grossWeight.toFixed(1)} kg gross`, 'info');
+                    // Auto-open confirm if tapper is set
+                    if (state.tapper) {
+                        setTimeout(() => openConfirmModal(), 600);
+                    }
+                }
+            };
+
+            requestAnimationFrame(animate);
+        }
+
+        function openConfirmModal() {
+            const t = state.tapper || { name: 'Unknown', id: '??-000', field: 'Block A', group: 'G1' };
+            document.getElementById('confirmTxnId').textContent = `TXN-${state.txnCounter}`;
+            document.getElementById('confirmNet').textContent = state.net.toFixed(1);
+            document.getElementById('confirmTapper').textContent = t.name;
+            document.getElementById('confirmTapperID').textContent = t.id;
+            document.getElementById('confirmBlock').textContent = `${t.field} / ${t.group}`;
+            document.getElementById('confirmGross').textContent = state.grossWeight.toFixed(1) + ' kg';
+            document.getElementById('confirmTare').textContent = state.tare.toFixed(1) + ' kg';
+            document.getElementById('confirmTime').textContent = new Date().toLocaleTimeString('en-IN', { hour12: false });
+            openModal('confirmModal');
+        }
+
+        function saveTransaction() {
+            const t = state.tapper || { name: 'Unknown', id: '??-000', field: 'Block A', group: 'G1' };
+            SW.recentTransactions.unshift({
+                id: `TXN-${state.txnCounter}`,
+                tapper: t.name,
+                tapperID: t.id,
+                gross: state.grossWeight,
+                tare: state.tare,
+                net: state.net,
+                block: t.field,
+                time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }),
+                status: 'pending'
+            });
+
+            state.txnCounter++;
+            state.sessionCount++;
+            state.sessionTotal += state.net;
+            state.queue++;
+
+            document.getElementById('sessionCount').textContent = state.sessionCount;
+            document.getElementById('sessionTotal').textContent = state.sessionTotal.toFixed(1);
+            document.getElementById('queueCount').textContent = state.queue;
+            renderTxnList();
+            closeModal('confirmModal');
+            resetScale();
+            showToast('✅ Transaction saved to offline queue!', 'success');
+        }
+
+        function resetScale() {
+            document.getElementById('weightDisplay').textContent = '0.0';
+            document.getElementById('grossDisplay').textContent = '— —';
+            document.getElementById('netDisplay').textContent = '— —';
+            document.getElementById('stableTag').style.visibility = 'hidden';
+            state.grossWeight = 0;
+            state.net = 0;
+            state.weighing = false;
+        }
+
+        function clearDisplay() {
+            resetScale();
+            state.tapper = null;
+            document.getElementById('tapperAvatar').textContent = '--';
+            document.getElementById('tapperName').textContent = 'No Tapper Selected';
+            document.getElementById('tapperIDDisplay').textContent = 'Scan RFID card to identify';
+            document.getElementById('tapperBlockDisplay').textContent = '—';
+        }
+
+        function setTare() {
+            const gross = parseFloat(document.getElementById('weightDisplay').textContent);
+            if (gross > 0.5 && gross < 10) {
+                state.tare = parseFloat(gross.toFixed(3));
+                document.getElementById('tareValue').textContent = state.tare.toFixed(3) + ' kg';
+                document.getElementById('tareDisplay').textContent = state.tare.toFixed(1) + ' kg';
+                showToast(`Tare set to ${state.tare.toFixed(3)} kg`, 'success');
+                resetScale();
+            } else {
+                showToast('Place empty bucket on scale first!', 'warning');
+            }
+        }
+
+        function simulateSync() {
+            document.getElementById('ledSync').style.background = '#4CC9F0';
+            document.getElementById('ledSync').style.boxShadow = '0 0 6px #4CC9F0';
+            showToast('Syncing records via Bluetooth...', 'info');
+            setTimeout(() => {
+                state.queue = Math.max(0, state.queue - 4);
+                document.getElementById('queueCount').textContent = state.queue;
+                document.getElementById('ledSync').style.background = '#2DC653';
+                document.getElementById('ledSync').style.boxShadow = '0 0 6px #2DC653';
+                showToast(`✅ ${4} records synced successfully!`, 'success');
+            }, 2500);
+        }
+    </script>
+</body>
+
+</html>

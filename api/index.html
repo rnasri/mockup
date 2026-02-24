@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Bridge & ERP Sync — SmartWeigh</title>
+    <link rel="stylesheet" href="../css/design-system.css" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .api-page {
+            padding: var(--sp-xl);
+            max-width: 1300px;
+            margin: 0 auto;
+            padding-top: 80px;
+        }
+
+        /* ── STATUS PANEL ─────────────────────────────────────────── */
+        .api-status-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--sp-md);
+            margin-bottom: var(--sp-xl);
+        }
+
+        @media (max-width: 900px) {
+            .api-status-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .api-status-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--sp-lg);
+            backdrop-filter: var(--glass-blur);
+            display: flex;
+            align-items: center;
+            gap: var(--sp-md);
+            transition: all var(--transition-normal);
+        }
+
+        .api-status-card:hover {
+            border-color: var(--clr-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .api-status-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .api-status-icon.green {
+            background: rgba(45, 198, 83, 0.15);
+        }
+
+        .api-status-icon.blue {
+            background: rgba(76, 201, 240, 0.15);
+        }
+
+        .api-status-icon.yellow {
+            background: rgba(249, 199, 79, 0.15);
+        }
+
+        .api-status-icon.purple {
+            background: rgba(155, 89, 182, 0.15);
+        }
+
+        .api-status-info {
+            flex: 1;
+        }
+
+        .api-status-name {
+            font-size: 0.8rem;
+            color: var(--clr-text-secondary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .api-status-val {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .api-status-sub {
+            font-size: 0.7rem;
+            color: var(--clr-text-muted);
+            margin-top: 2px;
+        }
+
+        /* ── DATA FLOW ────────────────────────────────────────────── */
+        .flow-diagram {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--sp-xl);
+            margin-bottom: var(--sp-xl);
+            backdrop-filter: var(--glass-blur);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .flow-nodes {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+            justify-content: space-between;
+            padding: var(--sp-lg) 0;
+        }
+
+        .flow-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--sp-sm);
+            min-width: 120px;
+        }
+
+        .flow-node-box {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 2px solid var(--glass-border);
+            background: var(--clr-bg-surface);
+            position: relative;
+            transition: all var(--transition-normal);
+        }
+
+        .flow-node-box.active {
+            border-color: var(--clr-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .flow-node-box.warning {
+            border-color: var(--clr-warning);
+            box-shadow: 0 0 16px rgba(249, 199, 79, 0.3);
+        }
+
+        .flow-node-box.error {
+            border-color: var(--clr-accent-red);
+        }
+
+        .flow-node-name {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .flow-node-meta {
+            font-size: 0.65rem;
+            color: var(--clr-text-secondary);
+            text-align: center;
+        }
+
+        .flow-node-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 0.55rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flow-badge-ok {
+            background: var(--clr-online);
+            color: white;
+        }
+
+        .flow-badge-warn {
+            background: var(--clr-warning);
+            color: #000;
+        }
+
+        .flow-badge-pending {
+            background: var(--clr-accent-blue);
+            color: #000;
+        }
+
+        .flow-arrow {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding-bottom: 48px;
+        }
+
+        .flow-arrow-line {
+            flex: 1;
+            height: 2px;
+            max-width: 100px;
+            background: linear-gradient(90deg, var(--clr-surface-3), var(--clr-primary));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flow-arrow-line::after {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 0;
+            height: 100%;
+            width: 30px;
+            background: linear-gradient(90deg, transparent, rgba(82, 183, 136, 0.7), transparent);
+            animation: data-flow 1.5s linear infinite;
+        }
+
+        .flow-arrow-label {
+            font-size: 0.58rem;
+            color: var(--clr-text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* ── ENDPOINT TABLE ───────────────────────────────────────── */
+        .endpoint-row {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-md);
+            padding: 12px var(--sp-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            transition: background var(--transition-fast);
+        }
+
+        .endpoint-row:hover {
+            background: rgba(82, 183, 136, 0.03);
+        }
+
+        .endpoint-row:last-child {
+            border-bottom: none;
+        }
+
+        .method-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .method-get {
+            background: rgba(45, 198, 83, 0.15);
+            color: var(--clr-online);
+        }
+
+        .method-post {
+            background: rgba(82, 183, 136, 0.15);
+            color: var(--clr-primary);
+        }
+
+        .method-put {
+            background: rgba(249, 199, 79, 0.15);
+            color: var(--clr-accent);
+        }
+
+        .method-delete {
+            background: rgba(239, 71, 111, 0.15);
+            color: var(--clr-accent-red);
+        }
+
+        .endpoint-path {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--clr-text);
+            flex: 1;
+        }
+
+        .endpoint-desc {
+            font-size: 0.75rem;
+            color: var(--clr-text-secondary);
+            flex: 1.5;
+        }
+
+        .latency {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--clr-primary);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* ── LOG VIEWER ───────────────────────────────────────────── */
+        .log-viewer {
+            background: #040b08;
+            border: 1px solid #1a3a24;
+            border-radius: var(--radius-lg);
+            padding: var(--sp-md);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: var(--sp-md);
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(82, 183, 136, 0.05);
+            line-height: 1.5;
+        }
+
+        .log-time {
+            color: var(--clr-text-muted);
+            flex-shrink: 0;
+            min-width: 80px;
+        }
+
+        .log-level {
+            flex-shrink: 0;
+            min-width: 50px;
+            font-weight: 700;
+        }
+
+        .log-level.info {
+            color: var(--clr-syncing);
+        }
+
+        .log-level.success {
+            color: var(--clr-online);
+        }
+
+        .log-level.warn {
+            color: var(--clr-warning);
+        }
+
+        .log-level.error {
+            color: var(--clr-accent-red);
+        }
+
+        .log-msg {
+            color: #7abf8c;
+        }
+
+        /* ── WEBHOOK ROW ──────────────────────────────────────────── */
+        .webhook-item {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-md);
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .webhook-item:last-child {
+            border-bottom: none;
+        }
+
+        .webhook-url {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--clr-accent-blue);
+            flex: 1;
+        }
+
+        .webhook-events {
+            font-size: 0.7rem;
+            color: var(--clr-text-secondary);
+        }
+
+        /* ── THROUGHPUT CHART ─────────────────────────────────────── */
+        .throughput-chart-wrap {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--sp-lg);
+            backdrop-filter: var(--glass-blur);
+        }
+    </style>
+</head>
+
+<body class="bg-mesh">
+
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">
+            <div class="nav-logo">⚖️</div>
+            <div class="nav-brand-text">
+                <span class="nav-brand-title">SmartWeigh</span>
+                <span class="nav-brand-sub">API Bridge</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">🏠 Hub</a></li>
+            <li><a href="../scale/index.html">⚖️ Scale</a></li>
+            <li><a href="../mobile/index.html">📱 Mobile</a></li>
+            <li><a href="../admin/index.html">🖥️ Admin</a></li>
+            <li><a href="../api/index.html" class="active">🔗 API</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="badge badge-online"><span class="dot"></span>API Operational</span>
+            <div class="nav-avatar">AD</div>
+        </div>
+    </nav>
+
+    <div class="api-page">
+        <div class="page-header" style="margin-bottom:var(--sp-xl);">
+            <a href="../index.html" class="back-to-hub">← Back to Hub</a>
+            <div class="page-title" style="margin-top:var(--sp-md);">🔗 API Bridge & ERP Integration</div>
+            <div class="page-subtitle">Secure middleware connecting SmartWeigh to SAP/ERP — real-time sync monitor and
+                API management</div>
+        </div>
+
+        <!-- STATUS CARDS -->
+        <div class="api-status-grid">
+            <div class="api-status-card animate-fade-up">
+                <div class="api-status-icon green">🌐</div>
+                <div class="api-status-info">
+                    <div class="api-status-name">API Gateway</div>
+                    <div class="api-status-val" style="color:var(--clr-online);">Operational</div>
+                    <div class="api-status-sub">99.98% uptime · v3.1.4</div>
+                </div>
+            </div>
+            <div class="api-status-card animate-fade-up delay-100">
+                <div class="api-status-icon blue">⚡</div>
+                <div class="api-status-info">
+                    <div class="api-status-name">Avg Latency</div>
+                    <div class="api-status-val" style="color:var(--clr-accent-blue);" id="latencyVal">42ms</div>
+                    <div class="api-status-sub">Last 5 min average</div>
+                </div>
+            </div>
+            <div class="api-status-card animate-fade-up delay-200">
+                <div class="api-status-icon yellow">📦</div>
+                <div class="api-status-info">
+                    <div class="api-status-name">Pending Sync</div>
+                    <div class="api-status-val" style="color:var(--clr-accent);">4 records</div>
+                    <div class="api-status-sub">Next: auto in ~12 min</div>
+                </div>
+            </div>
+            <div class="api-status-card animate-fade-up delay-300">
+                <div class="api-status-icon purple">🏭</div>
+                <div class="api-status-info">
+                    <div class="api-status-name">SAP Connection</div>
+                    <div class="api-status-val" style="color:var(--clr-primary);">Connected</div>
+                    <div class="api-status-sub">RFC · Port 3300 · Active</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATA FLOW DIAGRAM -->
+        <div class="flow-diagram animate-fade-up">
+            <div class="section-heading">
+                <div>
+                    <div class="section-title">📡 Live Data Flow</div>
+                    <div class="section-subtitle">End-to-end synchronization pipeline — real-time</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="forceSync()">▶ Force Sync Now</button>
+            </div>
+
+            <div class="flow-nodes">
+
+                <div class="flow-node">
+                    <div class="flow-node-box active">
+                        ⚖️
+                        <div class="flow-node-badge flow-badge-ok">✓</div>
+                    </div>
+                    <div class="flow-node-name">Scale Terminal</div>
+                    <div class="flow-node-meta">3 devices online<br />BT 5.0</div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-label">Bluetooth / USB</div>
+                </div>
+
+                <div class="flow-node">
+                    <div class="flow-node-box active">
+                        📱
+                        <div class="flow-node-badge flow-badge-ok">✓</div>
+                    </div>
+                    <div class="flow-node-name">Mobile App</div>
+                    <div class="flow-node-meta">SQLite queue<br />2 active devices</div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-label">HTTPS / REST</div>
+                </div>
+
+                <div class="flow-node">
+                    <div class="flow-node-box active">
+                        🔒
+                        <div class="flow-node-badge flow-badge-ok">✓</div>
+                    </div>
+                    <div class="flow-node-name">API Gateway</div>
+                    <div class="flow-node-meta">JWT Auth<br />Rate-limited</div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-label">WebSocket</div>
+                </div>
+
+                <div class="flow-node">
+                    <div class="flow-node-box active">
+                        ☁️
+                        <div class="flow-node-badge flow-badge-warn">4</div>
+                    </div>
+                    <div class="flow-node-name">Cloud Database</div>
+                    <div class="flow-node-meta">PostgreSQL<br />4 pending</div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="flow-arrow-line"></div>
+                    <div class="flow-arrow-label">SAP RFC</div>
+                </div>
+
+                <div class="flow-node">
+                    <div class="flow-node-box active">
+                        🏭
+                        <div class="flow-node-badge flow-badge-ok">✓</div>
+                    </div>
+                    <div class="flow-node-name">SAP / ERP</div>
+                    <div class="flow-node-meta">PP Module<br />Batch: 6h cycle</div>
+                </div>
+
+            </div>
+
+            <!-- Sync progress -->
+            <div style="margin-top:var(--sp-md);">
+                <div
+                    style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75rem;color:var(--clr-text-secondary);">
+                    <span>Cloud Sync Progress</span>
+                    <span id="syncPct">78%</span>
+                </div>
+                <div style="height:6px;background:var(--clr-surface-2);border-radius:3px;overflow:hidden;">
+                    <div id="syncProgressBar"
+                        style="height:100%;width:78%;background:linear-gradient(90deg, var(--clr-primary-dark), var(--clr-primary));border-radius:3px;transition:width 0.5s ease;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS + LOG ROW -->
+        <div class="grid-2" style="margin-bottom:var(--sp-xl);">
+            <div class="throughput-chart-wrap">
+                <div class="section-heading">
+                    <div>
+                        <div class="section-title">API Throughput</div>
+                        <div class="section-subtitle">Requests per minute — last hour</div>
+                    </div>
+                    <span class="badge badge-online"><span class="dot"></span>Live</span>
+                </div>
+                <canvas id="throughputChart"></canvas>
+            </div>
+
+            <div>
+                <div class="section-heading" style="margin-bottom:var(--sp-md);">
+                    <div class="section-title">📋 Audit Log</div>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Downloading full log...','info')">⬇
+                        Export</button>
+                </div>
+                <div class="log-viewer" id="logViewer"></div>
+            </div>
+        </div>
+
+        <!-- API ENDPOINTS -->
+        <div class="glass-card" style="margin-bottom:var(--sp-xl);">
+            <div class="table-card-header" style="padding:var(--sp-lg);">
+                <div class="section-title">🔌 API Endpoints</div>
+                <div class="action-row">
+                    <span class="badge badge-primary">18 endpoints</span>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Opening API docs...','info')">📚
+                        Docs</button>
+                </div>
+            </div>
+            <div id="endpointList"></div>
+        </div>
+
+        <!-- WEBHOOKS -->
+        <div class="grid-2">
+            <div class="glass-card">
+                <div class="table-card-header" style="padding:var(--sp-md) var(--sp-lg);">
+                    <div class="section-title">🪝 Webhooks</div>
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Add webhook...','info')">➕ Add</button>
+                </div>
+                <div id="webhookList"></div>
+            </div>
+
+            <div class="glass-card">
+                <div style="padding:var(--sp-lg);">
+                    <div class="section-title" style="margin-bottom:var(--sp-md);">⚙️ SAP Configuration</div>
+                    <div style="display:grid;gap:var(--sp-md);">
+                        <div class="form-group">
+                            <label class="form-label">SAP Host</label>
+                            <input class="form-control" value="sap.estate.internal" readonly />
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md);">
+                            <div class="form-group">
+                                <label class="form-label">System No.</label>
+                                <input class="form-control" value="00" readonly />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Client</label>
+                                <input class="form-control" value="800" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">RFC Function</label>
+                            <input class="form-control" value="Z_LATEX_WEIGHMENT_UPLOAD" readonly
+                                style="font-family:var(--font-mono);" />
+                        </div>
+                        <div style="display:flex;gap:var(--sp-sm);">
+                            <button class="btn btn-primary"
+                                onclick="showToast('Testing SAP connection...','info');setTimeout(()=>showToast('✅ SAP connection OK!','success'),2000)">🔗
+                                Test Connection</button>
+                            <button class="btn btn-secondary"
+                                onclick="showToast('Saving config...','info')">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../js/shared.js"></script>
+    <script>
+        // ── LOG ENTRIES ────────────────────────────────────────────
+        const logs = [
+            { time: '08:14:22', level: 'success', msg: 'POST /api/v1/weighments → 201 Created [TXN-8841] · 38ms' },
+            { time: '08:14:18', level: 'info', msg: 'GET  /api/v1/tappers?block=A → 200 OK · 24ms' },
+            { time: '08:14:01', level: 'success', msg: 'POST /api/v1/weighments → 201 Created [TXN-8840] · 41ms' },
+            { time: '08:13:55', level: 'info', msg: 'WebSocket: mobile-002 connected (James Philip)' },
+            { time: '08:09:33', level: 'success', msg: 'SAP RFC Z_LATEX_WEIGHMENT_UPLOAD → 200 [4 records]' },
+            { time: '08:07:48', level: 'warn', msg: 'Rate limit approaching: 850/1000 req/min' },
+            { time: '08:06:12', level: 'success', msg: 'POST /api/v1/sync/batch → 200 OK [12 records] · 124ms' },
+            { time: '08:05:01', level: 'info', msg: 'Scheduler: SAP batch sync triggered' },
+            { time: '07:58:44', level: 'success', msg: 'POST /api/v1/weighments → 201 Created [TXN-8839] · 35ms' },
+            { time: '07:52:30', level: 'error', msg: 'Cloud DB timeout — retry 1/3 [TXN-8838] · retrying...' },
+            { time: '07:52:34', level: 'success', msg: 'Retry success — [TXN-8838] saved · 156ms' },
+            { time: '07:45:11', level: 'info', msg: 'GET  /api/v1/fields → 200 OK · 18ms' },
+        ];
+
+        function renderLogs() {
+            document.getElementById('logViewer').innerHTML = logs.map(l => `
+        <div class="log-entry">
+          <span class="log-time">${l.time}</span>
+          <span class="log-level ${l.level}">[${l.level.toUpperCase()}]</span>
+          <span class="log-msg">${l.msg}</span>
+        </div>
+      `).join('');
+        }
+
+        // ── ENDPOINTS ──────────────────────────────────────────────
+        const endpoints = [
+            { method: 'POST', path: '/api/v1/weighments', desc: 'Submit a new weighment record', latency: '38ms', status: 'online' },
+            { method: 'GET', path: '/api/v1/weighments', desc: 'List all weighments (paginated)', latency: '24ms', status: 'online' },
+            { method: 'GET', path: '/api/v1/tappers', desc: 'List all tappers, filter by block/status', latency: '18ms', status: 'online' },
+            { method: 'POST', path: '/api/v1/tappers', desc: 'Create new tapper record', latency: '45ms', status: 'online' },
+            { method: 'PUT', path: '/api/v1/tappers/:id', desc: 'Update tapper details', latency: '32ms', status: 'online' },
+            { method: 'GET', path: '/api/v1/fields', desc: 'List fields and blocks', latency: '15ms', status: 'online' },
+            { method: 'POST', path: '/api/v1/sync/batch', desc: 'Upload offline batch records', latency: '124ms', status: 'online' },
+            { method: 'GET', path: '/api/v1/reports/daily', desc: 'Daily yield summary report', latency: '88ms', status: 'online' },
+            { method: 'GET', path: '/api/v1/analytics/yield', desc: 'Yield trend analytics data', latency: '105ms', status: 'online' },
+            { method: 'POST', path: '/api/v1/erp/sap/push', desc: 'Trigger SAP RFC data push', latency: '220ms', status: 'online' },
+        ];
+
+        function renderEndpoints() {
+            document.getElementById('endpointList').innerHTML = endpoints.map(e => `
+        <div class="endpoint-row">
+          <span class="method-badge method-${e.method.toLowerCase()}">${e.method}</span>
+          <span class="endpoint-path">${e.path}</span>
+          <span class="endpoint-desc">${e.desc}</span>
+          <span class="latency">⚡ ${e.latency}</span>
+          <span class="badge badge-online"><span class="dot"></span>OK</span>
+        </div>
+      `).join('');
+        }
+
+        // ── WEBHOOKS ───────────────────────────────────────────────
+        const webhooks = [
+            { url: 'https://erp.estate.com/hooks/weighment', events: 'weighment.created, sync.complete', status: 'active' },
+            { url: 'https://sap.estate.internal/rfc/notify', events: 'batch.uploaded', status: 'active' },
+            { url: 'https://monitor.estate.com/api/alert', events: 'scale.offline, sync.failed', status: 'active' },
+        ];
+
+        function renderWebhooks() {
+            document.getElementById('webhookList').innerHTML = webhooks.map(w => `
+        <div class="webhook-item">
+          <div>
+            <div class="webhook-url">${w.url}</div>
+            <div class="webhook-events">${w.events}</div>
+          </div>
+          <span class="badge badge-online"><span class="dot"></span>${w.status}</span>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Edit webhook...','info')">Edit</button>
+        </div>
+      `).join('');
+        }
+
+        // ── THROUGHPUT CHART ────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            const labels = Array.from({ length: 60 }, (_, i) => i % 5 === 0 ? `-${60 - i}m` : '');
+            const data = Array.from({ length: 60 }, () => Math.floor(200 + Math.random() * 600));
+
+            new Chart(document.getElementById('throughputChart'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Requests/min',
+                        data,
+                        borderColor: CHART_COLORS.blue,
+                        backgroundColor: CHART_COLORS.blueBg,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8BA9A0', maxRotation: 0, maxTicksLimit: 8 } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8BA9A0' }, min: 0 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Live latency update
+            setInterval(() => {
+                const latency = 30 + Math.floor(Math.random() * 40);
+                document.getElementById('latencyVal').textContent = latency + 'ms';
+            }, 3000);
+
+            // Live log update
+            setInterval(() => {
+                const now = new Date().toLocaleTimeString('en-IN', { hour12: false });
+                const newLog = { time: now, level: 'info', msg: `GET /api/v1/status → 200 OK · ${20 + Math.floor(Math.random() * 30)}ms` };
+                logs.unshift(newLog);
+                if (logs.length > 20) logs.pop();
+                renderLogs();
+            }, 5000);
+        });
+
+        // ── FORCE SYNC ─────────────────────────────────────────────
+        function forceSync() {
+            showToast('🔄 Force sync initiated...', 'info');
+            let pct = 78;
+            const bar = document.getElementById('syncProgressBar');
+            const pctEl = document.getElementById('syncPct');
+            const interval = setInterval(() => {
+                pct = Math.min(100, pct + 8);
+                bar.style.width = pct + '%';
+                pctEl.textContent = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(interval);
+                    showToast('✅ All 4 pending records synced to cloud!', 'success');
+                    // Log new entry
+                    const now = new Date().toLocaleTimeString('en-IN', { hour12: false });
+                    logs.unshift({ time: now, level: 'success', msg: 'POST /api/v1/sync/batch → 200 OK [4 records] · 89ms' });
+                    renderLogs();
+                }
+            }, 400);
+        }
+
+        renderLogs();
+        renderEndpoints();
+        renderWebhooks();
+    </script>
+</body>
+
+</html>

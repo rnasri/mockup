@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field Supervisor App — SmartWeigh</title>
+    <link rel="stylesheet" href="../css/design-system.css" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <style>
+        .mobile-page-wrapper {
+            min-height: calc(100vh - 64px);
+            padding-top: 80px;
+            display: flex;
+            gap: var(--sp-3xl);
+            align-items: flex-start;
+            justify-content: center;
+            padding: 88px var(--sp-xl) var(--sp-xl);
+        }
+
+        /* ── PHONE FRAME ─────────────────────────────────────────── */
+        .phone-frame {
+            width: 390px;
+            flex-shrink: 0;
+            background: #0a0a0a;
+            border-radius: 52px;
+            border: 10px solid #1a1a1a;
+            box-shadow:
+                0 0 0 2px #2a2a2a,
+                0 40px 100px rgba(0, 0, 0, 0.8),
+                inset 0 0 0 1px #333;
+            position: sticky;
+            top: 90px;
+            overflow: hidden;
+        }
+
+        .phone-notch {
+            height: 34px;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .notch-camera {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1a1a1a;
+            border: 2px solid #252525;
+        }
+
+        .notch-speaker {
+            width: 60px;
+            height: 6px;
+            border-radius: 3px;
+            background: #1a1a1a;
+        }
+
+        .phone-status-bar {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 0 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .phone-screen {
+            background: #0D1117;
+            min-height: 720px;
+            overflow-y: auto;
+            max-height: 720px;
+            scroll-behavior: smooth;
+        }
+
+        .phone-home-bar {
+            height: 28px;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-bar-pill {
+            width: 100px;
+            height: 4px;
+            border-radius: 2px;
+            background: #333;
+        }
+
+        /* ── PHONE APP SCREENS ───────────────────────────────────── */
+        .app-screen {
+            display: none;
+        }
+
+        .app-screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ── PHONE APP HEADER ────────────────────────────────────── */
+        .app-header {
+            padding: 16px 20px 12px;
+            background: linear-gradient(180deg, #111917 0%, #0D1117 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .app-title-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .app-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .app-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(82, 183, 136, 0.12);
+            border: 1px solid rgba(82, 183, 136, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .app-icon-btn:hover {
+            background: rgba(82, 183, 136, 0.2);
+        }
+
+        /* ── HOME SCREEN ─────────────────────────────────────────── */
+        .app-home-hero {
+            background: linear-gradient(135deg, #1B4332, #112E1F);
+            padding: 20px 20px 28px;
+            margin-bottom: -12px;
+        }
+
+        .greeting-text {
+            font-size: 0.8rem;
+            color: rgba(82, 183, 136, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .user-name-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .sync-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .app-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 20px 16px 0;
+            margin-bottom: 16px;
+        }
+
+        .app-kpi {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .app-kpi-val {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--clr-primary);
+            font-family: var(--font-mono);
+            line-height: 1;
+        }
+
+        .app-kpi-lbl {
+            font-size: 0.55rem;
+            color: var(--clr-text-secondary);
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 0 16px;
+            margin-bottom: 16px;
+        }
+
+        .qa-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--clr-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .qa-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 6px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qa-btn:hover {
+            background: rgba(82, 183, 136, 0.1);
+            border-color: rgba(82, 183, 136, 0.2);
+        }
+
+        .qa-icon {
+            font-size: 1.4rem;
+        }
+
+        .qa-label {
+            font-size: 0.55rem;
+            color: var(--clr-text-secondary);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Recent Activity */
+        .app-section {
+            padding: 0 16px;
+            margin-bottom: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .activity-meta {
+            font-size: 0.65rem;
+            color: var(--clr-text-secondary);
+            margin-top: 1px;
+        }
+
+        .activity-weight {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--clr-primary);
+        }
+
+        /* ── TAPPERS SCREEN ──────────────────────────────────────── */
+        .tapper-search {
+            padding: 12px 16px;
+        }
+
+        .tapper-search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: var(--clr-text);
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+        }
+
+        .tapper-search-input:focus {
+            outline: none;
+            border-color: var(--clr-primary);
+        }
+
+        .tapper-list {
+            padding: 0 12px;
+        }
+
+        .tapper-card-mobile {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tapper-card-mobile:hover {
+            background: rgba(82, 183, 136, 0.06);
+            border-color: rgba(82, 183, 136, 0.15);
+        }
+
+        .tapper-mobile-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .tapper-mobile-info {
+            flex: 1;
+        }
+
+        .tapper-mobile-name {
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .tapper-mobile-meta {
+            font-size: 0.7rem;
+            color: var(--clr-text-secondary);
+            margin-top: 2px;
+        }
+
+        .tapper-mobile-yield {
+            text-align: right;
+        }
+
+        .yield-val {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--clr-primary);
+        }
+
+        .yield-lbl {
+            font-size: 0.6rem;
+            color: var(--clr-text-muted);
+        }
+
+        /* ── SYNC SCREEN ─────────────────────────────────────────── */
+        .sync-screen-content {
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sync-status-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .sync-device-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sync-device-row:last-child {
+            border-bottom: none;
+        }
+
+        .sync-device-icon {
+            font-size: 1.5rem;
+            width: 36px;
+            text-align: center;
+        }
+
+        .sync-device-info {
+            flex: 1;
+        }
+
+        .sync-device-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .sync-device-meta {
+            font-size: 0.65rem;
+            color: var(--clr-text-secondary);
+        }
+
+        .sync-progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .sync-progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: var(--clr-primary);
+            animation: progress-fill 2s ease forwards;
+        }
+
+        .bt-big-btn {
+            background: linear-gradient(135deg, #1A3A5C, #0A2A4A);
+            border: 2px solid rgba(76, 201, 240, 0.3);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bt-big-btn:hover {
+            border-color: rgba(76, 201, 240, 0.6);
+            box-shadow: 0 0 20px rgba(76, 201, 240, 0.15);
+        }
+
+        .bt-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .bt-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--clr-accent-blue);
+        }
+
+        .bt-sub {
+            font-size: 0.72rem;
+            color: var(--clr-text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ── BOTTOM NAV ──────────────────────────────────────────── */
+        .app-bottom-nav {
+            position: sticky;
+            bottom: 0;
+            background: rgba(10, 14, 12, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 8px 0 4px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .app-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .app-nav-icon {
+            font-size: 1.2rem;
+        }
+
+        .app-nav-label {
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--clr-text-muted);
+        }
+
+        .app-nav-item.active .app-nav-label {
+            color: var(--clr-primary);
+        }
+
+        .app-nav-item.active .app-nav-icon {
+            filter: drop-shadow(0 0 4px rgba(82, 183, 136, 0.5));
+        }
+
+        /* ── RIGHT PANEL INFO ────────────────────────────────────── */
+        .mobile-info-panel {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-md);
+            margin-top: var(--sp-lg);
+        }
+
+        .feature-item {
+            display: flex;
+            gap: var(--sp-md);
+            padding: var(--sp-lg);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .feature-item.active,
+        .feature-item:hover {
+            border-color: var(--clr-primary);
+            background: rgba(82, 183, 136, 0.05);
+        }
+
+        .feature-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--clr-primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .feature-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 0.82rem;
+            color: var(--clr-text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body class="bg-mesh">
+
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">
+            <div class="nav-logo">⚖️</div>
+            <div class="nav-brand-text">
+                <span class="nav-brand-title">SmartWeigh</span>
+                <span class="nav-brand-sub">Mobile App</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">🏠 Hub</a></li>
+            <li><a href="../scale/index.html">⚖️ Scale</a></li>
+            <li><a href="../mobile/index.html" class="active">📱 Mobile</a></li>
+            <li><a href="../admin/index.html">🖥️ Admin</a></li>
+            <li><a href="../api/index.html">🔗 API</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="badge badge-syncing"><span class="dot"></span>Android App</span>
+        </div>
+    </nav>
+
+    <div class="mobile-page-wrapper">
+
+        <!-- PHONE FRAME -->
+        <div class="phone-frame animate-scale-in">
+            <div class="phone-notch">
+                <div class="notch-speaker"></div>
+                <div class="notch-camera"></div>
+            </div>
+            <div class="phone-status-bar">
+                <span id="phoneClock">08:14</span>
+                <span>🔵 BT &nbsp; 📶 3G &nbsp; 🔋72%</span>
+            </div>
+
+            <div class="phone-screen">
+
+                <!-- HOME SCREEN -->
+                <div class="app-screen active" id="screen-home">
+                    <div class="app-header">
+                        <div>
+                            <div style="font-size:0.7rem;color:var(--clr-primary);">⛅ Estate Operations</div>
+                            <div class="app-title-text">SmartWeigh</div>
+                        </div>
+                        <div class="app-header-actions">
+                            <div class="app-icon-btn" onclick="switchScreen('sync')">🔄</div>
+                            <div class="app-icon-btn">🔔</div>
+                        </div>
+                    </div>
+
+                    <div class="app-home-hero">
+                        <div class="greeting-text">Good Morning, Supervisor</div>
+                        <div class="user-name-text">James Philip 👋</div>
+                        <div class="sync-status-pill">
+                            <span style="width:6px;height:6px;border-radius:50%;background:#EF476F;"></span>
+                            4 records pending sync
+                        </div>
+                    </div>
+
+                    <div class="app-kpi-row">
+                        <div class="app-kpi">
+                            <div class="app-kpi-val">7</div>
+                            <div class="app-kpi-lbl">Active Tappers</div>
+                        </div>
+                        <div class="app-kpi">
+                            <div class="app-kpi-val">326</div>
+                            <div class="app-kpi-lbl">kg Today</div>
+                        </div>
+                        <div class="app-kpi">
+                            <div class="app-kpi-val">6</div>
+                            <div class="app-kpi-lbl">Transactions</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <div class="qa-title">Quick Actions</div>
+                        <div class="qa-grid">
+                            <div class="qa-btn" onclick="switchScreen('weigh')">
+                                <span class="qa-icon">⚖️</span>
+                                <span class="qa-label">Weigh</span>
+                            </div>
+                            <div class="qa-btn" onclick="switchScreen('tappers')">
+                                <span class="qa-icon">👷</span>
+                                <span class="qa-label">Tappers</span>
+                            </div>
+                            <div class="qa-btn" onclick="switchScreen('sync')">
+                                <span class="qa-icon">🔄</span>
+                                <span class="qa-label">Sync</span>
+                            </div>
+                            <div class="qa-btn">
+                                <span class="qa-icon">📊</span>
+                                <span class="qa-label">Reports</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="app-section">
+                        <div class="qa-title" style="margin-bottom:10px;">Today's Activity</div>
+                        <div id="activityList"></div>
+                    </div>
+                </div>
+
+                <!-- TAPPERS SCREEN -->
+                <div class="app-screen" id="screen-tappers">
+                    <div class="app-header">
+                        <div class="app-title-text">👷 My Tappers</div>
+                        <div class="app-header-actions">
+                            <div class="app-icon-btn">➕</div>
+                        </div>
+                    </div>
+                    <div class="tapper-search">
+                        <input type="text" class="tapper-search-input" placeholder="🔍  Search tapper name or ID..." />
+                    </div>
+                    <div class="tapper-list" id="tapperListMobile"></div>
+                </div>
+
+                <!-- WEIGH SCREEN -->
+                <div class="app-screen" id="screen-weigh">
+                    <div class="app-header">
+                        <div class="app-title-text">⚖️ Quick Weigh</div>
+                    </div>
+                    <div style="padding: 16px;">
+                        <div
+                            style="background:rgba(82,183,136,0.06);border:2px dashed rgba(82,183,136,0.2);border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;">
+                            <div style="font-size:3rem;margin-bottom:8px;">📡</div>
+                            <div style="font-size:0.85rem;font-weight:700;color:var(--clr-primary);margin-bottom:4px;">
+                                Bluetooth Scale</div>
+                            <div style="font-size:0.72rem;color:var(--clr-text-secondary);">SW-100 (Connected)</div>
+                            <div style="margin-top:12px;">
+                                <span class="badge badge-online"><span class="dot"></span>Signal Strong</span>
+                            </div>
+                        </div>
+                        <div style="display:grid;gap:10px;">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <label style="font-size:0.65rem;font-weight:700;color:var(--clr-text-secondary);">SELECT
+                                    TAPPER</label>
+                                <select
+                                    style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:var(--clr-text);padding:10px 14px;font-size:0.85rem;width:100%;">
+                                    <option>Rajan Kumar — TP-001</option>
+                                    <option>Arjun Nair — TP-002</option>
+                                    <option>Priya Menon — TP-003</option>
+                                </select>
+                            </div>
+                            <div
+                                style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center;">
+                                <div style="font-family:var(--font-mono);font-size:3rem;font-weight:700;color:var(--clr-primary);"
+                                    id="mobileLiveWeight">0.0</div>
+                                <div style="font-size:0.7rem;color:var(--clr-text-secondary);">kg — Live Reading</div>
+                            </div>
+                            <button onclick="mobileWeigh()"
+                                style="background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-dark));border:none;border-radius:14px;padding:14px;color:white;font-family:var(--font-main);font-size:0.9rem;font-weight:700;cursor:pointer;width:100%;">
+                                ▶ Start Weighing
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SYNC SCREEN -->
+                <div class="app-screen" id="screen-sync">
+                    <div class="app-header">
+                        <div class="app-title-text">🔄 Data Sync</div>
+                        <div class="app-header-actions">
+                            <div class="app-icon-btn" onclick="simulateMobileSync()">▶</div>
+                        </div>
+                    </div>
+                    <div class="sync-screen-content">
+                        <!-- BT Device -->
+                        <div class="bt-big-btn" onclick="simulateMobileSync()">
+                            <div class="bt-icon">🔵</div>
+                            <div class="bt-label">Tap to Sync via Bluetooth</div>
+                            <div class="bt-sub">4 pending records will be uploaded</div>
+                        </div>
+
+                        <!-- Sync Status -->
+                        <div class="sync-status-card">
+                            <div
+                                style="font-size:0.7rem;font-weight:700;color:var(--clr-text-secondary);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">
+                                Sync Channels</div>
+                            <div class="sync-device-row">
+                                <div class="sync-device-icon">🔵</div>
+                                <div class="sync-device-info">
+                                    <div class="sync-device-name">Scale BT — SW-100</div>
+                                    <div class="sync-device-meta">Last sync: 2 min ago</div>
+                                    <div class="sync-progress-bar">
+                                        <div class="sync-progress-fill" style="width:100%;"></div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-online">OK</span>
+                            </div>
+                            <div class="sync-device-row">
+                                <div class="sync-device-icon">☁️</div>
+                                <div class="sync-device-info">
+                                    <div class="sync-device-name">Cloud Gateway</div>
+                                    <div class="sync-device-meta">4 records pending upload</div>
+                                    <div class="sync-progress-bar" id="cloudProgressBar">
+                                        <div class="sync-progress-fill" style="width:35%;"></div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-warning" id="cloudBadge">35%</span>
+                            </div>
+                            <div class="sync-device-row">
+                                <div class="sync-device-icon">🏭</div>
+                                <div class="sync-device-info">
+                                    <div class="sync-device-name">SAP/ERP System</div>
+                                    <div class="sync-device-meta">Auto-sync: Every 6 hours</div>
+                                    <div class="sync-progress-bar">
+                                        <div class="sync-progress-fill" style="width:80%;background:var(--clr-accent);">
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-warning">80%</span>
+                            </div>
+                        </div>
+
+                        <!-- Queue -->
+                        <div
+                            style="background:rgba(249,199,79,0.06);border:1px solid rgba(249,199,79,0.15);border-radius:14px;padding:14px;">
+                            <div style="font-size:0.7rem;font-weight:700;color:var(--clr-accent);margin-bottom:8px;">📦
+                                OFFLINE QUEUE</div>
+                            <div id="mobileQueue"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- phone-screen -->
+
+            <!-- BOTTOM NAV -->
+            <div class="app-bottom-nav">
+                <button class="app-nav-item active" id="nav-home" onclick="switchScreen('home');setNavActive('home')">
+                    <span class="app-nav-icon">🏠</span>
+                    <span class="app-nav-label">Home</span>
+                </button>
+                <button class="app-nav-item" id="nav-tappers" onclick="switchScreen('tappers');setNavActive('tappers')">
+                    <span class="app-nav-icon">👷</span>
+                    <span class="app-nav-label">Tappers</span>
+                </button>
+                <button class="app-nav-item" id="nav-weigh" onclick="switchScreen('weigh');setNavActive('weigh')">
+                    <span class="app-nav-icon">⚖️</span>
+                    <span class="app-nav-label">Weigh</span>
+                </button>
+                <button class="app-nav-item" id="nav-sync" onclick="switchScreen('sync');setNavActive('sync')">
+                    <span class="app-nav-icon">🔄</span>
+                    <span class="app-nav-label">Sync</span>
+                </button>
+            </div>
+            <div class="phone-home-bar">
+                <div class="home-bar-pill"></div>
+            </div>
+        </div>
+
+        <!-- INFO PANEL (RIGHT) -->
+        <div class="mobile-info-panel animate-fade-up">
+            <a href="../index.html" class="back-to-hub">← Back to Hub</a>
+            <div style="margin-top:var(--sp-lg);">
+                <div class="page-title">Field Supervisor<br /><span style="color:var(--clr-primary)">Mobile
+                        Application</span></div>
+                <div class="page-subtitle" style="margin-top:8px; max-width:420px;">
+                    Offline-first Android app for estate supervisors — manage tappers, record weights via Bluetooth, and
+                    sync when connected.
+                </div>
+            </div>
+
+            <div class="feature-list">
+                <div class="feature-item active" onclick="switchScreen('home');setNavActive('home')">
+                    <div class="feature-icon-box">🏠</div>
+                    <div>
+                        <div class="feature-title">Dashboard Overview</div>
+                        <div class="feature-desc">Today's KPIs, quick actions, and live activity feed across all
+                            tappers.</div>
+                    </div>
+                </div>
+                <div class="feature-item" onclick="switchScreen('tappers');setNavActive('tappers')">
+                    <div class="feature-icon-box">👷</div>
+                    <div>
+                        <div class="feature-title">Tapper Management</div>
+                        <div class="feature-desc">Browse, search and track individual tapper yield performance and
+                            status.</div>
+                    </div>
+                </div>
+                <div class="feature-item" onclick="switchScreen('weigh');setNavActive('weigh')">
+                    <div class="feature-icon-box">⚖️</div>
+                    <div>
+                        <div class="feature-title">Weight Recording</div>
+                        <div class="feature-desc">Connect to scale via Bluetooth, select tapper, capture and confirm
+                            weight.</div>
+                    </div>
+                </div>
+                <div class="feature-item" onclick="switchScreen('sync');setNavActive('sync')">
+                    <div class="feature-icon-box">🔄</div>
+                    <div>
+                        <div class="feature-title">Data Sync Manager</div>
+                        <div class="feature-desc">View pending queue, trigger sync, and monitor multi-channel upload
+                            progress.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/shared.js"></script>
+    <script>
+        // Phone clock
+        const phoneClockEl = document.getElementById('phoneClock');
+        setInterval(() => {
+            const now = new Date();
+            phoneClockEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+        }, 1000);
+
+        // Screen switching
+        function switchScreen(name) {
+            document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${name}`).classList.add('active');
+            document.querySelector('.phone-screen').scrollTop = 0;
+        }
+
+        function setNavActive(name) {
+            document.querySelectorAll('.app-nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(`nav-${name}`)?.classList.add('active');
+            document.querySelectorAll('.feature-item').forEach(f => f.classList.remove('active'));
+        }
+
+        // Populate activity list
+        function renderActivityList() {
+            const el = document.getElementById('activityList');
+            el.innerHTML = SW.recentTransactions.slice(0, 5).map(t => `
+        <div class="activity-item">
+          <div class="activity-avatar">${t.tapper.split(' ').map(w => w[0]).join('')}</div>
+          <div class="activity-info">
+            <div class="activity-name">${t.tapper}</div>
+            <div class="activity-meta">${t.block} · ${t.time} · ${t.status === 'synced' ? '✅ Synced' : '⏳ Pending'}</div>
+          </div>
+          <div class="activity-weight">${t.net.toFixed(1)} kg</div>
+        </div>
+      `).join('');
+        }
+
+        // Populate tapper list
+        function renderTapperListMobile() {
+            const el = document.getElementById('tapperListMobile');
+            el.innerHTML = SW.tappers.map(t => `
+        <div class="tapper-card-mobile">
+          <div class="tapper-mobile-avatar">${t.name.split(' ').map(w => w[0]).join('')}</div>
+          <div class="tapper-mobile-info">
+            <div class="tapper-mobile-name">${t.name}</div>
+            <div class="tapper-mobile-meta">${t.id} · ${t.field} · ${t.group}</div>
+            <div style="margin-top:4px;">
+              <span class="badge ${t.status === 'active' ? 'badge-online' : 'badge-offline'}">
+                <span class="dot"></span>${t.status}
+              </span>
+            </div>
+          </div>
+          <div class="tapper-mobile-yield">
+            <div class="yield-val">${t.todayYield > 0 ? t.todayYield.toFixed(1) : '—'}</div>
+            <div class="yield-lbl">kg today</div>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // Populate queue
+        function renderMobileQueue() {
+            const el = document.getElementById('mobileQueue');
+            el.innerHTML = SW.recentTransactions.filter(t => t.status === 'pending').map(t => `
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.75rem;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <span style="color:var(--clr-text);">${t.id} — ${t.tapper}</span>
+          <span style="font-family:var(--font-mono);color:var(--clr-accent);">${t.net.toFixed(1)} kg</span>
+        </div>
+      `).join('') || '<div style="font-size:0.75rem;color:var(--clr-text-secondary);">No pending records</div>';
+        }
+
+        // Mobile weigh simulation
+        let mobileWeighing = false;
+        function mobileWeigh() {
+            if (mobileWeighing) return;
+            mobileWeighing = true;
+            const el = document.getElementById('mobileLiveWeight');
+            const target = 30 + Math.random() * 40;
+            let current = 0;
+            const start = performance.now();
+            const animate = (now) => {
+                const elapsed = Math.min((now - start) / 3000, 1);
+                const wobble = elapsed < 0.9 ? (Math.random() - 0.5) * 0.5 : 0;
+                current = target * (1 - Math.pow(1 - elapsed, 2)) + wobble;
+                el.textContent = Math.max(0, current).toFixed(1);
+                if (elapsed < 1) requestAnimationFrame(animate);
+                else { mobileWeighing = false; showToast('⚖️ Reading stable: ' + target.toFixed(1) + ' kg', 'success'); }
+            };
+            requestAnimationFrame(animate);
+        }
+
+        // Sync simulation
+        function simulateMobileSync() {
+            showToast('🔵 Connecting to cloud...', 'info');
+            let pct = 35;
+            const bar = document.getElementById('cloudProgressBar');
+            const badge = document.getElementById('cloudBadge');
+            const interval = setInterval(() => {
+                pct = Math.min(100, pct + 15);
+                bar.querySelector('.sync-progress-fill').style.width = pct + '%';
+                badge.textContent = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(interval);
+                    badge.className = 'badge badge-online';
+                    badge.innerHTML = '<span class="dot"></span>100%';
+                    showToast('✅ All records synced!', 'success');
+                }
+            }, 600);
+        }
+
+        renderActivityList();
+        renderTapperListMobile();
+        renderMobileQueue();
+    </script>
+</body>
+
+</html>

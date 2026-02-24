@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Command Center — SmartWeigh</title>
+    <link rel="stylesheet" href="../css/design-system.css" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - 64px);
+            padding-top: 64px;
+        }
+
+        /* ── SIDEBAR ─────────────────────────────────────────────── */
+        .admin-sidebar {
+            width: 248px;
+            flex-shrink: 0;
+            background: var(--clr-bg-surface);
+            border-right: 1px solid var(--glass-border);
+            padding: var(--sp-lg) var(--sp-md);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        .sidebar-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            padding: var(--sp-md);
+            background: rgba(82, 183, 136, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--sp-lg);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clr-primary-dark), var(--clr-primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .profile-name {
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            font-size: 0.7rem;
+            color: var(--clr-primary);
+            font-weight: 600;
+        }
+
+        /* ── MAIN CONTENT ─────────────────────────────────────────── */
+        .admin-main {
+            flex: 1;
+            padding: var(--sp-xl);
+            overflow-y: auto;
+            max-width: 1200px;
+        }
+
+        /* ── SECTION PANELS ──────────────────────────────────────── */
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ── KPI GRID ─────────────────────────────────────────────── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--sp-md);
+            margin-bottom: var(--sp-xl);
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ── CHART CARD ──────────────────────────────────────────── */
+        .chart-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--sp-lg);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .chart-card canvas {
+            max-height: 260px;
+        }
+
+        /* ── DATA TABLE CARD ──────────────────────────────────────── */
+        .table-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .table-card-header {
+            padding: var(--sp-md) var(--sp-lg);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--sp-md);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        /* ── ACTION ROW ──────────────────────────────────────────── */
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-sm);
+            flex-wrap: wrap;
+        }
+
+        /* ── REPORT FILTER ───────────────────────────────────────── */
+        .report-filters {
+            display: flex;
+            gap: var(--sp-sm);
+            align-items: center;
+            flex-wrap: wrap;
+            padding: var(--sp-md) var(--sp-lg);
+            background: var(--clr-surface-1);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            margin-bottom: var(--sp-lg);
+        }
+
+        .report-filter-select {
+            background: var(--clr-surface-2);
+            border: 1px solid var(--clr-surface-3);
+            border-radius: var(--radius-md);
+            color: var(--clr-text);
+            font-size: 0.85rem;
+            padding: 8px 12px;
+        }
+
+        /* ── USER ROLES ──────────────────────────────────────────── */
+        .role-badge {
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .role-admin {
+            background: rgba(239, 71, 111, 0.15);
+            color: var(--clr-accent-red);
+        }
+
+        .role-manager {
+            background: rgba(249, 199, 79, 0.15);
+            color: var(--clr-accent);
+        }
+
+        .role-operator {
+            background: rgba(82, 183, 136, 0.15);
+            color: var(--clr-primary);
+        }
+
+        .role-viewer {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--clr-accent-blue);
+        }
+
+        /* ── MINI SPARKLINE ──────────────────────────────────────── */
+        .trend-up {
+            color: var(--clr-online);
+            font-size: 0.8rem;
+        }
+
+        .trend-down {
+            color: var(--clr-offline);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body class="bg-mesh">
+
+    <!-- TOP NAV -->
+    <nav class="top-nav">
+        <a class="nav-brand" href="../index.html">
+            <div class="nav-logo">⚖️</div>
+            <div class="nav-brand-text">
+                <span class="nav-brand-title">SmartWeigh</span>
+                <span class="nav-brand-sub">Admin Portal</span>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="../index.html">🏠 Hub</a></li>
+            <li><a href="../scale/index.html">⚖️ Scale</a></li>
+            <li><a href="../mobile/index.html">📱 Mobile</a></li>
+            <li><a href="../admin/index.html" class="active">🖥️ Admin</a></li>
+            <li><a href="../api/index.html">🔗 API</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="badge badge-warning"><span class="dot"></span>4 Pending Sync</span>
+            <div class="nav-icon-btn" title="Notifications">🔔</div>
+            <div class="nav-avatar" title="Estate Manager">EM</div>
+        </div>
+    </nav>
+
+    <!-- MODAL: Add Tapper -->
+    <div class="modal-overlay" id="addTapperModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">➕ Add New Tapper</div>
+                <button class="modal-close" onclick="closeModal('addTapperModal')">✕</button>
+            </div>
+            <div style="display:grid;gap:var(--sp-md);">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input class="form-control" type="text" placeholder="e.g. Rajan Kumar" />
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md);">
+                    <div class="form-group">
+                        <label class="form-label">Tapper ID</label>
+                        <input class="form-control" type="text" placeholder="TP-009" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">RFID Card No.</label>
+                        <input class="form-control" type="text" placeholder="RF-00000" />
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-md);">
+                    <div class="form-group">
+                        <label class="form-label">Field / Block</label>
+                        <select class="form-control">
+                            <option>Block A</option>
+                            <option>Block B</option>
+                            <option>Block C</option>
+                            <option>Block D</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Group</label>
+                        <select class="form-control">
+                            <option>Group 1</option>
+                            <option>Group 2</option>
+                            <option>Group 3</option>
+                            <option>Group 4</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Trees Assigned</label>
+                    <input class="form-control" type="number" placeholder="e.g. 450" />
+                </div>
+                <div style="display:flex;gap:var(--sp-md);justify-content:flex-end;">
+                    <button class="btn btn-secondary" onclick="closeModal('addTapperModal')">Cancel</button>
+                    <button class="btn btn-primary"
+                        onclick="closeModal('addTapperModal');showToast('✅ Tapper added successfully!','success')">Save
+                        Tapper</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-profile">
+                <div class="profile-avatar">EM</div>
+                <div>
+                    <div class="profile-name">Estate Manager</div>
+                    <div class="profile-role">Admin Access</div>
+                </div>
+            </div>
+
+            <span class="sidebar-section-title">Overview</span>
+            <button class="sidebar-link active" id="nav-dashboard" onclick="showSection('dashboard')">
+                <span class="sidebar-icon">📊</span> Dashboard
+            </button>
+
+            <span class="sidebar-section-title">Operations</span>
+            <button class="sidebar-link" id="nav-tappers" onclick="showSection('tappers')">
+                <span class="sidebar-icon">👷</span> Tappers
+            </button>
+            <button class="sidebar-link" id="nav-fields" onclick="showSection('fields')">
+                <span class="sidebar-icon">🌿</span> Fields & Blocks
+            </button>
+            <button class="sidebar-link" id="nav-transactions" onclick="showSection('transactions')">
+                <span class="sidebar-icon">📋</span> Transactions
+            </button>
+
+            <span class="sidebar-section-title">Analytics</span>
+            <button class="sidebar-link" id="nav-reports" onclick="showSection('reports')">
+                <span class="sidebar-icon">📈</span> Reports
+            </button>
+            <button class="sidebar-link" id="nav-analytics" onclick="showSection('analytics')">
+                <span class="sidebar-icon">🔬</span> Analytics
+            </button>
+
+            <span class="sidebar-section-title">System</span>
+            <button class="sidebar-link" id="nav-users" onclick="showSection('users')">
+                <span class="sidebar-icon">👤</span> User Management
+            </button>
+            <a class="sidebar-link" href="../api/index.html">
+                <span class="sidebar-icon">🔗</span> API Bridge
+            </a>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="admin-main">
+
+            <!-- ── DASHBOARD ─── -->
+            <div class="admin-section active" id="section-dashboard">
+                <div class="page-header">
+                    <div class="page-title">📊 Dashboard</div>
+                    <div class="page-subtitle" id="dashDate"></div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="stat-card animate-fade-up">
+                        <div class="stat-icon">🌿</div>
+                        <div class="stat-value" data-count="326.8" data-decimals="1">326.8</div>
+                        <div class="stat-label">Total Yield Today (kg)</div>
+                        <div class="stat-change up">↑ +4.2% vs yesterday</div>
+                    </div>
+                    <div class="stat-card animate-fade-up delay-100">
+                        <div class="stat-icon">👷</div>
+                        <div class="stat-value" data-count="7">7</div>
+                        <div class="stat-label">Active Tappers</div>
+                        <div class="stat-change up">↑ 7 of 8 active</div>
+                    </div>
+                    <div class="stat-card animate-fade-up delay-200">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" data-count="8841">8841</div>
+                        <div class="stat-label">Total Transactions</div>
+                        <div class="stat-change up">↑ +6 today</div>
+                    </div>
+                    <div class="stat-card animate-fade-up delay-300">
+                        <div class="stat-icon">⚖️</div>
+                        <div class="stat-value" data-count="46.7" data-decimals="1">46.7</div>
+                        <div class="stat-label">Avg Yield / Tapper (kg)</div>
+                        <div class="stat-change up">↑ +2.1% WoW</div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid-2" style="margin-bottom:var(--sp-xl);">
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div>
+                                <div class="section-title">Weekly Yield by Block</div>
+                                <div class="section-subtitle">Last 7 days — all blocks</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div>
+                                <div class="section-title">Monthly Yield Trend</div>
+                                <div class="section-subtitle">This year — total estate</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="section-title">Recent Transactions</div>
+                        <button class="btn btn-secondary btn-sm" onclick="showSection('transactions')">View All</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>TXN ID</th>
+                                    <th>Tapper</th>
+                                    <th>Block</th>
+                                    <th>Gross</th>
+                                    <th>Net</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashTxnTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TAPPERS ─── -->
+            <div class="admin-section" id="section-tappers">
+                <div class="page-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div class="page-title">👷 Tapper Management</div>
+                            <div class="page-subtitle">Manage all registered tappers, assignments, and performance</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('addTapperModal')">➕ Add Tapper</button>
+                    </div>
+                </div>
+
+                <!-- Filter Row -->
+                <div class="report-filters">
+                    <span style="font-size:0.8rem;font-weight:600;color:var(--clr-text-secondary);">Filter:</span>
+                    <select class="report-filter-select">
+                        <option>All Blocks</option>
+                        <option>Block A</option>
+                        <option>Block B</option>
+                        <option>Block C</option>
+                        <option>Block D</option>
+                    </select>
+                    <select class="report-filter-select">
+                        <option>All Status</option>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                    </select>
+                    <div class="search-bar" style="flex:1;min-width:180px;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search name or ID..." />
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tapper</th>
+                                    <th>ID</th>
+                                    <th>Field</th>
+                                    <th>Group</th>
+                                    <th>Trees</th>
+                                    <th>Today's Yield</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tapperAdminTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── FIELDS ─── -->
+            <div class="admin-section" id="section-fields">
+                <div class="page-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div class="page-title">🌿 Fields & Blocks</div>
+                            <div class="page-subtitle">Estate block configuration and supervisor assignments</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="showToast('Add Field dialog coming soon!','info')">➕
+                            Add Block</button>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:var(--sp-xl);">
+                    <div class="stat-card">
+                        <div class="stat-icon">🌍</div>
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Total Blocks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🌲</div>
+                        <div class="stat-value">8,695</div>
+                        <div class="stat-label">Total Trees</div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Block ID</th>
+                                    <th>Name</th>
+                                    <th>Area</th>
+                                    <th>Total Trees</th>
+                                    <th>Tappers</th>
+                                    <th>Supervisor</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fieldsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TRANSACTIONS ─── -->
+            <div class="admin-section" id="section-transactions">
+                <div class="page-header">
+                    <div class="page-title">📋 Transaction Log</div>
+                    <div class="page-subtitle">All weighment records — searchable and filterable</div>
+                </div>
+
+                <div class="report-filters">
+                    <input type="date" class="report-filter-select" />
+                    <select class="report-filter-select">
+                        <option>All Blocks</option>
+                        <option>Block A</option>
+                        <option>Block B</option>
+                    </select>
+                    <select class="report-filter-select">
+                        <option>All Status</option>
+                        <option>Synced</option>
+                        <option>Pending</option>
+                    </select>
+                    <div class="search-bar" style="flex:1;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search TXN ID, tapper name..." />
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Exporting CSV...','info')">⬇ Export
+                        CSV</button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>TXN ID</th>
+                                    <th>Tapper</th>
+                                    <th>Tapper ID</th>
+                                    <th>Block</th>
+                                    <th>Gross (kg)</th>
+                                    <th>Tare (kg)</th>
+                                    <th>Net (kg)</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fullTxnTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── REPORTS ─── -->
+            <div class="admin-section" id="section-reports">
+                <div class="page-header">
+                    <div class="page-title">📈 Reports</div>
+                    <div class="page-subtitle">Generate and export yield reports</div>
+                </div>
+
+                <div class="report-filters">
+                    <span style="font-size:0.8rem;font-weight:600;color:var(--clr-text-secondary);">Period:</span>
+                    <select class="report-filter-select">
+                        <option>Today</option>
+                        <option>This Week</option>
+                        <option>This Month</option>
+                        <option>Custom Range</option>
+                    </select>
+                    <select class="report-filter-select">
+                        <option>All Blocks</option>
+                        <option>Block A</option>
+                        <option>Block B</option>
+                        <option>Block C</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Generating report...','info')">⚡
+                        Generate</button>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Exporting to Excel...','success')">📊
+                        Export Excel</button>
+                    <button class="btn btn-secondary btn-sm" onclick="showToast('Exporting to PDF...','success')">📄
+                        Export PDF</button>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:var(--sp-xl);">
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div class="section-title">Yield by Block — This Week</div>
+                        </div>
+                        <canvas id="blockPieChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div class="section-title">Tapper Performance Ranking</div>
+                        </div>
+                        <canvas id="tapperBarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <div class="section-title">Summary Report — Today</div>
+                        <span class="badge badge-primary">7 tappers</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tapper</th>
+                                    <th>Block</th>
+                                    <th>Transactions</th>
+                                    <th>Total Gross (kg)</th>
+                                    <th>Total Net (kg)</th>
+                                    <th>Avg/Trans</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── ANALYTICS ─── -->
+            <div class="admin-section" id="section-analytics">
+                <div class="page-header">
+                    <div class="page-title">🔬 Advanced Analytics</div>
+                    <div class="page-subtitle">Deep-dive performance metrics and trends</div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:var(--sp-xl);">
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div class="section-title">12-Month Yield Trend</div>
+                        </div>
+                        <canvas id="analyticsLineChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <div class="section-heading">
+                            <div class="section-title">Block Yield Comparison</div>
+                        </div>
+                        <canvas id="blockCompareChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-value">162.5</div>
+                        <div class="stat-label">Avg Daily Yield (kg) — 30 days</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-value">Meena D.</div>
+                        <div class="stat-label">Top Tapper This Week</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value">11.2s</div>
+                        <div class="stat-label">Avg Transaction Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">☁️</div>
+                        <div class="stat-value">98.7%</div>
+                        <div class="stat-label">Sync Success Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── USERS ─── -->
+            <div class="admin-section" id="section-users">
+                <div class="page-header">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div class="page-title">👤 User Management</div>
+                            <div class="page-subtitle">System users, roles, and access control</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="showToast('Add User dialog coming soon!','info')">➕ Add
+                            User</button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600;">Estate Manager</div>
+                                        <div style="font-size:0.72rem;color:var(--clr-text-secondary);">EM-001</div>
+                                    </td>
+                                    <td style="color:var(--clr-text-secondary);">manager@estate.com</td>
+                                    <td><span class="role-badge role-admin">Admin</span></td>
+                                    <td style="color:var(--clr-text-secondary);">Today 08:01</td>
+                                    <td><span class="badge badge-online"><span class="dot"></span>Active</span></td>
+                                    <td><button class="btn btn-secondary btn-sm"
+                                            onclick="showToast('Edit user...','info')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600;">James Philip</div>
+                                        <div style="font-size:0.72rem;color:var(--clr-text-secondary);">SUP-001</div>
+                                    </td>
+                                    <td style="color:var(--clr-text-secondary);">james@estate.com</td>
+                                    <td><span class="role-badge role-manager">Manager</span></td>
+                                    <td style="color:var(--clr-text-secondary);">Today 07:45</td>
+                                    <td><span class="badge badge-online"><span class="dot"></span>Active</span></td>
+                                    <td><button class="btn btn-secondary btn-sm"
+                                            onclick="showToast('Edit user...','info')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600;">Anitha Raj</div>
+                                        <div style="font-size:0.72rem;color:var(--clr-text-secondary);">SUP-002</div>
+                                    </td>
+                                    <td style="color:var(--clr-text-secondary);">anitha@estate.com</td>
+                                    <td><span class="role-badge role-operator">Operator</span></td>
+                                    <td style="color:var(--clr-text-secondary);">Yesterday</td>
+                                    <td><span class="badge badge-online"><span class="dot"></span>Active</span></td>
+                                    <td><button class="btn btn-secondary btn-sm"
+                                            onclick="showToast('Edit user...','info')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600;">Ramesh Nair</div>
+                                        <div style="font-size:0.72rem;color:var(--clr-text-secondary);">SUP-003</div>
+                                    </td>
+                                    <td style="color:var(--clr-text-secondary);">ramesh@estate.com</td>
+                                    <td><span class="role-badge role-viewer">Viewer</span></td>
+                                    <td style="color:var(--clr-text-secondary);">3 days ago</td>
+                                    <td><span class="badge badge-warning">Away</span></td>
+                                    <td><button class="btn btn-secondary btn-sm"
+                                            onclick="showToast('Edit user...','info')">Edit</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="../js/shared.js"></script>
+    <script>
+        // ── SECTION NAVIGATION ─────────────────────────────────────
+        function showSection(name) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`section-${name}`).classList.add('active');
+            document.getElementById(`nav-${name}`)?.classList.add('active');
+        }
+
+        // ── DATE ───────────────────────────────────────────────────
+        document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // ── POPULATE TABLES ────────────────────────────────────────
+        function renderDashTxn() {
+            document.getElementById('dashTxnTable').innerHTML = SW.recentTransactions.slice(0, 6).map(t => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-primary);">${t.id}</td>
+          <td><div style="font-weight:600;">${t.tapper}</div></td>
+          <td>${t.block}</td>
+          <td style="font-family:var(--font-mono);">${t.gross.toFixed(1)}</td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--clr-primary);">${t.net.toFixed(1)}</td>
+          <td style="color:var(--clr-text-secondary);">${t.time}</td>
+          <td><span class="badge ${t.status === 'synced' ? 'badge-online' : 'badge-warning'}"><span class="dot"></span>${t.status}</span></td>
+        </tr>
+      `).join('');
+        }
+
+        function renderTapperAdmin() {
+            document.getElementById('tapperAdminTable').innerHTML = SW.tappers.map(t => `
+        <tr>
+          <td><div style="font-weight:600;">${t.name}</div></td>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-primary);">${t.id}</td>
+          <td>${t.field}</td>
+          <td>${t.group}</td>
+          <td>${t.trees}</td>
+          <td style="font-weight:700;color:var(--clr-primary);font-family:var(--font-mono);">${t.todayYield > 0 ? t.todayYield.toFixed(1) + ' kg' : '—'}</td>
+          <td><span class="badge ${t.status === 'active' ? 'badge-online' : 'badge-offline'}"><span class="dot"></span>${t.status}</span></td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Edit: ${t.name}','info')">Edit</button>
+              <button class="btn btn-sm" style="background:rgba(239,71,111,0.1);border:1px solid rgba(239,71,111,0.3);color:var(--clr-accent-red);" onclick="showToast('Deactivate ${t.name}?','warning')">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+        }
+
+        function renderFields() {
+            document.getElementById('fieldsTable').innerHTML = SW.fields.map(f => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-primary);">${f.id}</td>
+          <td style="font-weight:700;">${f.name}</td>
+          <td>${f.area}</td>
+          <td>${f.trees.toLocaleString()}</td>
+          <td>${f.tappers}</td>
+          <td>${f.supervisor}</td>
+          <td><button class="btn btn-secondary btn-sm" onclick="showToast('Edit ${f.name}','info')">Edit</button></td>
+        </tr>
+      `).join('');
+        }
+
+        function renderFullTxn() {
+            document.getElementById('fullTxnTable').innerHTML = SW.recentTransactions.map(t => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--clr-primary);">${t.id}</td>
+          <td>${t.tapper}</td>
+          <td style="font-family:var(--font-mono);font-size:0.8rem;">${t.tapperID}</td>
+          <td>${t.block}</td>
+          <td style="font-family:var(--font-mono);">${t.gross.toFixed(1)}</td>
+          <td style="font-family:var(--font-mono);color:var(--clr-accent);">${t.tare.toFixed(1)}</td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--clr-primary);">${t.net.toFixed(1)}</td>
+          <td style="color:var(--clr-text-secondary);">${t.time}</td>
+          <td><span class="badge ${t.status === 'synced' ? 'badge-online' : 'badge-warning'}"><span class="dot"></span>${t.status}</span></td>
+        </tr>
+      `).join('');
+        }
+
+        function renderSummary() {
+            const active = SW.tappers.filter(t => t.status === 'active');
+            document.getElementById('summaryTable').innerHTML = active.map(t => `
+        <tr>
+          <td style="font-weight:600;">${t.name}</td>
+          <td>${t.field}</td>
+          <td style="text-align:center;">1</td>
+          <td style="font-family:var(--font-mono);">${(t.todayYield + 4.2).toFixed(1)}</td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--clr-primary);">${t.todayYield.toFixed(1)}</td>
+          <td style="font-family:var(--font-mono);">${t.todayYield.toFixed(1)}</td>
+          <td class="trend-up">↑ ${(Math.random() * 5).toFixed(1)}%</td>
+        </tr>
+      `).join('');
+        }
+
+        renderDashTxn();
+        renderTapperAdmin();
+        renderFields();
+        renderFullTxn();
+        renderSummary();
+
+        // ── CHARTS ─────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = { color: 'rgba(255,255,255,0.05)' };
+            const tooltipStyle = {
+                backgroundColor: '#1A2E44',
+                borderColor: 'rgba(82,183,136,0.3)',
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 12,
+            };
+
+            // Weekly chart
+            new Chart(document.getElementById('weeklyChart'), {
+                type: 'bar',
+                data: {
+                    labels: SW.weeklyYield.labels,
+                    datasets: [
+                        { label: 'Block A', data: SW.weeklyYield.blockA, backgroundColor: 'rgba(82,183,136,0.7)', borderRadius: 6 },
+                        { label: 'Block B', data: SW.weeklyYield.blockB, backgroundColor: 'rgba(249,199,79,0.7)', borderRadius: 6 },
+                        { label: 'Block C', data: SW.weeklyYield.blockC, backgroundColor: 'rgba(76,201,240,0.7)', borderRadius: 6 },
+                        { label: 'Block D', data: SW.weeklyYield.blockD, backgroundColor: 'rgba(239,71,111,0.7)', borderRadius: 6 },
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                        y: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                    },
+                    plugins: { legend: { labels: { color: '#8BA9A0' } }, tooltip: tooltipStyle }
+                }
+            });
+
+            // Monthly trend
+            new Chart(document.getElementById('monthlyChart'), {
+                type: 'line',
+                data: {
+                    labels: SW.monthlyTrend.labels,
+                    datasets: [{
+                        label: 'Total Yield (kg)',
+                        data: SW.monthlyTrend.yield,
+                        borderColor: CHART_COLORS.primary,
+                        backgroundColor: CHART_COLORS.primaryBg,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: CHART_COLORS.primary,
+                        pointRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                        y: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                    },
+                    plugins: { legend: { labels: { color: '#8BA9A0' } }, tooltip: tooltipStyle }
+                }
+            });
+
+            // Block pie
+            new Chart(document.getElementById('blockPieChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Block A', 'Block B', 'Block C', 'Block D'],
+                    datasets: [{
+                        data: [
+                            SW.weeklyYield.blockA.reduce((a, b) => a + b, 0),
+                            SW.weeklyYield.blockB.reduce((a, b) => a + b, 0),
+                            SW.weeklyYield.blockC.reduce((a, b) => a + b, 0),
+                            SW.weeklyYield.blockD.reduce((a, b) => a + b, 0),
+                        ],
+                        backgroundColor: [CHART_COLORS.primary, CHART_COLORS.accent, CHART_COLORS.blue, CHART_COLORS.red],
+                        borderWidth: 2,
+                        borderColor: '#0D1B2A',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: '#8BA9A0' }, position: 'bottom' },
+                        tooltip: tooltipStyle
+                    }
+                }
+            });
+
+            // Tapper bar
+            const tappers = SW.tappers.filter(t => t.status === 'active');
+            new Chart(document.getElementById('tapperBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: tappers.map(t => t.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Net Yield (kg)',
+                        data: tappers.map(t => t.todayYield),
+                        backgroundColor: tappers.map((_, i) => `hsla(${140 + i * 15}, 60%, ${55 + i * 2}%, 0.8)`),
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    scales: {
+                        x: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                        y: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                    },
+                    plugins: { legend: { display: false }, tooltip: tooltipStyle }
+                }
+            });
+
+            // Analytics line
+            new Chart(document.getElementById('analyticsLineChart'), {
+                type: 'line',
+                data: {
+                    labels: SW.monthlyTrend.labels,
+                    datasets: [{
+                        label: 'Total Yield (kg)',
+                        data: SW.monthlyTrend.yield,
+                        borderColor: CHART_COLORS.primary,
+                        backgroundColor: CHART_COLORS.primaryBg,
+                        fill: true,
+                        tension: 0.4,
+                    }, {
+                        label: 'Target (14,000)',
+                        data: Array(12).fill(14000),
+                        borderColor: CHART_COLORS.accent,
+                        borderDash: [6, 3],
+                        pointRadius: 0,
+                        fill: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                        y: { grid: { color: grid.color }, ticks: { color: '#8BA9A0' } },
+                    },
+                    plugins: { legend: { labels: { color: '#8BA9A0' } }, tooltip: tooltipStyle }
+                }
+            });
+
+            // Block compare radar
+            new Chart(document.getElementById('blockCompareChart'), {
+                type: 'radar',
+                data: {
+                    labels: SW.weeklyYield.labels,
+                    datasets: [
+                        { label: 'Block A', data: SW.weeklyYield.blockA, borderColor: CHART_COLORS.primary, backgroundColor: CHART_COLORS.primaryBg, fill: true },
+                        { label: 'Block C', data: SW.weeklyYield.blockC, borderColor: CHART_COLORS.blue, backgroundColor: CHART_COLORS.blueBg, fill: true },
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8BA9A0', backdropColor: 'transparent' }, pointLabels: { color: '#8BA9A0' } }
+                    },
+                    plugins: { legend: { labels: { color: '#8BA9A0' } } }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
